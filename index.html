@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0A1428">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Operación Adri — sept amis, une île, une mission : sauver Adri.">
+<meta property="og:title" content="Operación Adri">
+<meta property="og:description" content="Ibiza. Sept amis. Une mission : sortir Adri de l’hôpital.">
+<meta property="og:type" content="website">
+<title>Operación Adri — Ibiza Rescue</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+  :root{
+    --ink:#0A1428;          /* nuit méditerranéenne */
+    --ink2:#101F3C;
+    --sea:#123152;
+    --sea2:#1B6C8C;
+    --lagoon:#2EC4B6;
+    --gold:#F5C84C;         /* poudre d'énergie */
+    --gold2:#FFE08A;
+    --coral:#FF6B4A;        /* sunset */
+    --neon:#FF3E8F;         /* club */
+    --sand:#F2E3C6;
+    --pine:#3E6B4F;
+    --earth:#C9A96B;
+    --white:#FAF7EF;
+    --danger:#FF4D5E;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    background:var(--ink);
+    color:var(--white);
+    font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow:hidden;
+    position:fixed; inset:0;
+    user-select:none; -webkit-user-select:none;
+    touch-action:manipulation;
+  }
+  #app{ position:fixed; inset:0; overflow:hidden; }
+
+  /* ---------- écrans ---------- */
+  .screen{ position:absolute; inset:0; display:none; flex-direction:column; }
+  .screen.on{ display:flex; }
+
+  .display{
+    font-family:"Arial Black","Avenir Next Condensed",-apple-system,sans-serif;
+    font-weight:900; font-style:italic;
+    letter-spacing:-0.02em; line-height:.95;
+    text-transform:uppercase;
+  }
+  .mono{ font-family:ui-monospace,"SF Mono",Menlo,monospace; font-variant-numeric:tabular-nums; }
+  .label{ text-transform:uppercase; letter-spacing:.14em; font-size:11px; font-weight:700; opacity:.75; }
+
+  button{
+    font:inherit; color:inherit; background:none; border:none; cursor:pointer;
+    touch-action:manipulation;
+  }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));
+    color:#231a05; font-weight:900; text-transform:uppercase; letter-spacing:.06em;
+    border-radius:14px; padding:16px 28px; font-size:17px;
+    box-shadow:0 6px 0 #a37f1f, 0 12px 30px rgba(245,200,76,.25);
+    transition:transform .08s;
+  }
+  .btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #a37f1f; }
+  .btn.ghost{
+    background:rgba(250,247,239,.08); color:var(--white);
+    box-shadow:inset 0 0 0 1.5px rgba(250,247,239,.28);
+    font-weight:700;
+  }
+  .btn.ghost:active{ transform:translateY(2px); }
+  .btn[disabled]{ filter:grayscale(1) brightness(.6); pointer-events:none; }
+
+  /* ---------- titre ---------- */
+  #s-title{
+    background:
+      radial-gradient(120% 65% at 50% 108%, #FF6B4A 0%, #E23A6E 26%, #6C2B7A 52%, #1B2550 74%, var(--ink) 100%);
+    align-items:center; justify-content:flex-end; text-align:center;
+    padding:24px 20px calc(48px + env(safe-area-inset-bottom));
+  }
+  #title-island{ position:absolute; top:6%; left:50%; transform:translateX(-50%); width:min(86vw,420px); opacity:.9; }
+  #s-title h1{ font-size:clamp(44px,13vw,84px); }
+  #s-title .t-op{ display:block; font-size:.42em; letter-spacing:.34em; font-style:normal; color:var(--gold2); text-indent:.34em; }
+  #s-title .t-adri{
+    background:linear-gradient(180deg,#fff, var(--gold2) 55%, var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(245,200,76,.45));
+  }
+  #s-title p.tag{ margin:14px 0 26px; font-size:15px; opacity:.9; letter-spacing:.02em; }
+  #title-btns{ display:flex; flex-direction:column; gap:12px; width:min(78vw,320px); }
+  .sun{ position:absolute; left:50%; top:34%; width:44vmin; height:44vmin; transform:translate(-50%,-50%);
+    background:radial-gradient(circle,#FFD98A 0%, #FF9E5E 38%, rgba(255,110,80,.28) 62%, transparent 72%);
+    border-radius:50%; pointer-events:none; }
+
+  /* ---------- briefing ---------- */
+  #s-intro{
+    background:
+      linear-gradient(180deg, rgba(10,20,40,0) 0%, rgba(10,20,40,.72) 62%, #070d1c 100%),
+      radial-gradient(130% 80% at 50% -8%, #FF8A5C 0%, #D6456F 30%, #59306E 55%, #16224A 78%, var(--ink) 100%);
+    justify-content:flex-end;
+  }
+  #intro-scene{ position:absolute; inset:0; pointer-events:none; }
+  #intro-box{
+    position:relative; margin:0 14px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(9,15,30,.86); border:1px solid rgba(245,200,76,.35); border-radius:18px;
+    padding:16px 16px 14px; backdrop-filter:blur(6px);
+    box-shadow:0 18px 50px rgba(0,0,0,.5);
+  }
+  #intro-who{ display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  #intro-who .avatar-chip{ width:46px; height:46px; flex:none; }
+  #intro-name{ font-weight:900; text-transform:uppercase; letter-spacing:.08em; font-size:13px; color:var(--gold2); }
+  #intro-text{ font-size:16.5px; line-height:1.45; min-height:72px; }
+  #intro-next{ margin-top:10px; text-align:right; font-size:12px; color:var(--gold); font-weight:700; letter-spacing:.1em; text-transform:uppercase; animation:blink 1.2s infinite; }
+  @keyframes blink{ 0%,100%{opacity:1} 50%{opacity:.25} }
+  #intro-loc{ position:absolute; top:calc(14px + env(safe-area-inset-top)); left:14px;
+    background:rgba(9,15,30,.7); border:1px solid rgba(250,247,239,.2); border-radius:10px; padding:8px 12px; }
+  #intro-loc .label{ opacity:1; color:var(--gold2); }
+
+  /* ---------- map ---------- */
+  #s-map{ background:var(--ink); }
+  #map-wrap{ position:absolute; inset:0; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:none; }
+  #map-wrap::-webkit-scrollbar{ display:none; }
+  #map-svg{ display:block; }
+  .spot-g{ cursor:pointer; }
+  .spot-label{
+    font-family:-apple-system,sans-serif; font-size:18px; font-weight:700;
+    fill:var(--sand); paint-order:stroke; stroke:rgba(7,12,25,.85); stroke-width:4px;
+    text-anchor:middle; pointer-events:none;
+  }
+  .spot-label.locked{ fill:#7c8aa5; }
+  .sea-label{ font-size:21px; font-style:italic; fill:rgba(146,196,222,.5); letter-spacing:.3em; text-anchor:middle; }
+
+  #hud-top{
+    position:absolute; top:0; left:0; right:0; padding:calc(10px + env(safe-area-inset-top)) 12px 10px;
+    background:linear-gradient(180deg, rgba(7,12,25,.92), rgba(7,12,25,0));
+    display:flex; flex-direction:column; gap:6px; pointer-events:none;
+  }
+  #hud-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  #hud-title{ font-size:15px; letter-spacing:.05em; }
+  #hud-doses{ font-size:15px; color:var(--gold2); font-weight:800; }
+  #hud-bar{ height:10px; border-radius:6px; background:rgba(250,247,239,.12); overflow:hidden; box-shadow:inset 0 0 0 1px rgba(250,247,239,.15); }
+  #hud-fill{ height:100%; width:0%; border-radius:6px;
+    background:linear-gradient(90deg,var(--gold),var(--gold2),var(--coral)); transition:width .5s cubic-bezier(.2,.8,.2,1); }
+  #hud-next{ font-size:12.5px; opacity:.85; letter-spacing:.04em; }
+  #btn-mute{ pointer-events:auto; font-size:20px; padding:10px 12px; min-width:44px; min-height:44px; opacity:.9; }
+
+  #hud-bottom{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg, rgba(7,12,25,.95), rgba(7,12,25,0));
+    display:flex; align-items:center; gap:10px;
+  }
+  #active-card{
+    flex:1; display:flex; align-items:center; gap:10px;
+    background:rgba(16,30,58,.85); border:1px solid rgba(245,200,76,.3); border-radius:16px;
+    padding:8px 12px 8px 8px;
+  }
+  #active-card .avatar-chip{ width:52px; height:52px; }
+  #active-info{ flex:1; min-width:0; }
+  #active-name{ font-weight:900; text-transform:uppercase; letter-spacing:.05em; font-size:14px; }
+  .charge-bar{ height:8px; border-radius:5px; background:rgba(250,247,239,.12); margin-top:5px; overflow:hidden; }
+  .charge-fill{ height:100%; border-radius:5px; background:linear-gradient(90deg,var(--lagoon),var(--gold2)); transition:width .4s; }
+  .charge-fill.full{ background:linear-gradient(90deg,var(--gold),#fff); }
+  #active-charge{ font-size:11px; margin-top:3px; opacity:.85; }
+  #btn-team{ flex:none; padding:14px 18px; font-size:14px; border-radius:16px; }
+
+  /* avatar chip commun */
+  .avatar-chip{
+    border-radius:50%; overflow:hidden; flex:none;
+    background:radial-gradient(circle at 50% 30%, #2a4a74, #14243f);
+    box-shadow:inset 0 0 0 2px rgba(245,200,76,.5);
+  }
+  .avatar-chip svg{ width:100%; height:100%; display:block; }
+
+  /* ---------- équipe ---------- */
+  #s-team{ background:linear-gradient(180deg,#0d1830, var(--ink)); padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); }
+  #s-team h2{ font-size:26px; margin:6px 2px 2px; }
+  #s-team .sub{ font-size:13px; opacity:.8; margin:0 2px 12px; }
+  #team-grid{ flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(2,1fr); gap:10px; align-content:start; padding-bottom:8px; }
+  .team-card{
+    background:rgba(16,30,58,.75); border:1.5px solid rgba(250,247,239,.14); border-radius:18px;
+    padding:12px 10px 12px; text-align:center; position:relative; transition:border-color .15s, transform .1s;
+  }
+  .team-card:active{ transform:scale(.97); }
+  .team-card.sel{ border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 8px 30px rgba(245,200,76,.18); }
+  .team-card .avatar-chip{ width:74px; height:74px; margin:0 auto 8px; }
+  .team-card .nm{ font-weight:900; text-transform:uppercase; font-size:14px; letter-spacing:.05em; }
+  .team-card .role{ font-size:11px; opacity:.75; margin:3px 0 8px; min-height:26px; line-height:1.2; }
+  .team-card .full-tag{ position:absolute; top:8px; right:8px; background:var(--gold); color:#231a05; font-size:9px; font-weight:900; letter-spacing:.08em; padding:3px 6px; border-radius:6px; }
+  #team-back{ margin-top:10px; }
+
+  /* ---------- spot ---------- */
+  #s-spot{ justify-content:flex-end; }
+  #spot-bg{ position:absolute; inset:0; transition:background .3s; }
+  #spot-panel{
+    position:relative; margin:0 14px calc(16px + env(safe-area-inset-bottom));
+    background:rgba(9,15,30,.88); border:1px solid rgba(245,200,76,.35); border-radius:20px;
+    padding:18px 16px; backdrop-filter:blur(6px); text-align:center;
+  }
+  #spot-name{ font-size:26px; margin-bottom:6px; }
+  #spot-desc{ font-size:14.5px; line-height:1.45; opacity:.92; margin-bottom:6px; }
+  #spot-aff{ font-size:12px; color:var(--gold2); font-weight:700; margin-bottom:12px; min-height:15px; }
+  #spot-actions{ display:flex; gap:10px; justify-content:center; }
+  #spot-back-top{ position:absolute; top:calc(12px + env(safe-area-inset-top)); left:12px;
+    background:rgba(9,15,30,.72); border-radius:12px; padding:10px 14px; font-weight:700; font-size:14px;
+    border:1px solid rgba(250,247,239,.2); }
+
+  /* ---------- jeu sniff ---------- */
+  #s-game{ background:#000; }
+  #game-canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+  #game-hud{
+    position:absolute; top:0; left:0; right:0; padding:calc(10px + env(safe-area-inset-top)) 14px 0;
+    display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none;
+  }
+  #game-hud .pill{
+    background:rgba(7,12,25,.72); border:1px solid rgba(245,200,76,.35); border-radius:12px;
+    padding:7px 12px; font-weight:800; font-size:14px;
+  }
+  #g-timer.low{ color:var(--danger); animation:blink .6s infinite; }
+  #g-cool{ color:var(--danger); letter-spacing:2px; }
+  #g-cool .spent{ opacity:.22; }
+  #g-cool.warn{ animation:blink .5s infinite; }
+  #g-quit{ pointer-events:auto; opacity:.85; font-size:14px; font-weight:700; padding:13px 14px; min-height:44px; }
+
+  /* jauge vitalité d'Adri sur la carte */
+  #hud-vital{ display:flex; align-items:center; gap:7px; margin-top:2px; }
+  #vital-heart{ color:var(--danger); font-size:15px; line-height:1; filter:drop-shadow(0 0 4px rgba(255,77,94,.5)); }
+  #hud-vital .label{ opacity:.85; font-size:9.5px; flex:none; }
+  #vital-bar{ flex:1; height:7px; border-radius:5px; background:rgba(250,247,239,.12); overflow:hidden; box-shadow:inset 0 0 0 1px rgba(255,77,94,.25); }
+  #vital-fill{ height:100%; width:100%; border-radius:5px; background:linear-gradient(90deg,#FF4D5E,#FF8A6B); transition:width .6s cubic-bezier(.2,.8,.2,1); }
+  #vital-pct{ font-size:11px; color:#FF9DA6; font-weight:800; flex:none; }
+  #hud-vital.crit #vital-heart, #hud-vital.crit #vital-pct{ animation:blink .55s infinite; }
+  #hud-vital.crit #vital-fill{ background:var(--danger); }
+
+  /* snorkelling */
+  #s-snorkel{ background:#04121f; }
+  #snorkel-canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+  #snorkel-hud{
+    position:absolute; left:0; right:0; bottom:0; padding:0 20px calc(24px + env(safe-area-inset-bottom));
+    text-align:center; pointer-events:none;
+  }
+  #snk-title{ font-size:24px; color:#BFEFE6; filter:drop-shadow(0 2px 12px rgba(46,196,182,.5)); }
+  #snk-sub{ font-size:13.5px; line-height:1.4; opacity:.85; margin:8px auto 14px; max-width:320px; }
+  #snk-breath-wrap{ height:12px; border-radius:8px; background:rgba(255,255,255,.12); overflow:hidden; box-shadow:inset 0 0 0 1px rgba(191,239,230,.3); }
+  #snk-breath{ height:100%; width:0%; border-radius:8px; background:linear-gradient(90deg,#2EC4B6,#BFEFE6,#fff); transition:width .12s linear; }
+  #snk-breath-label{ margin-top:6px; opacity:.8; }
+
+  /* défaite */
+  #s-defeat{
+    background:radial-gradient(120% 80% at 50% 30%, #23151d 0%, #120a12 55%, #060409 100%);
+    align-items:center; justify-content:center; text-align:center; padding:28px;
+  }
+  #s-defeat h1{ font-size:clamp(38px,12vw,68px); color:#FF6B7A; filter:drop-shadow(0 4px 22px rgba(255,77,94,.4)); }
+  #defeat-flat{ width:min(80vw,320px); height:2px; margin:0 auto 22px; position:relative;
+    background:linear-gradient(90deg, transparent, #FF4D5E 30%, #FF4D5E 70%, transparent); opacity:.7; }
+  #s-defeat p{ max-width:340px; margin:14px auto; font-size:15px; line-height:1.5; }
+  #defeat-sub{ font-size:13px; opacity:.7; }
+  #s-defeat .btn{ margin-top:18px; }
+
+  #game-result{
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column;
+    background:rgba(5,9,18,.82); backdrop-filter:blur(4px); text-align:center; padding:24px;
+  }
+  #game-result.on{ display:flex; }
+  #gr-big{ font-size:44px; color:var(--gold2); filter:drop-shadow(0 4px 20px rgba(245,200,76,.5)); }
+  #gr-doses{ font-size:22px; font-weight:900; margin:10px 0 2px; }
+  #gr-note{ font-size:14px; opacity:.85; margin-bottom:22px; }
+  #gr-btns{ display:flex; gap:10px; }
+
+  /* ---------- final / victoire ---------- */
+  #s-victory{
+    background:
+      radial-gradient(120% 70% at 50% 110%, #FF6B4A 0%, #E23A6E 30%, #6C2B7A 58%, var(--ink) 100%);
+    align-items:center; justify-content:center; text-align:center; padding:24px;
+  }
+  #s-victory h1{ font-size:clamp(36px,11vw,64px); color:var(--gold2); filter:drop-shadow(0 6px 24px rgba(245,200,76,.5)); }
+  #s-victory p{ max-width:340px; margin:14px auto; font-size:15.5px; line-height:1.5; }
+  #v-team{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:12px 0 20px; max-width:340px; }
+  #v-team .avatar-chip{ width:44px; height:44px; }
+  #v-disclaimer{ font-size:11.5px; opacity:.65; max-width:320px; margin-top:26px; line-height:1.5; }
+
+  /* ---------- toast / fx ---------- */
+  #toast{
+    position:absolute; left:50%; top:calc(84px + env(safe-area-inset-top)); transform:translateX(-50%) translateY(-20px);
+    background:rgba(9,15,30,.92); border:1.5px solid var(--gold); color:var(--gold2);
+    border-radius:14px; padding:12px 18px; font-weight:800; font-size:14px; text-align:center;
+    opacity:0; pointer-events:none; transition:all .35s cubic-bezier(.2,.9,.3,1.2); z-index:50; max-width:86vw;
+  }
+  #toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+  #flash{ position:absolute; inset:0; background:var(--gold2); opacity:0; pointer-events:none; z-index:60; }
+
+  @keyframes pulse{ 0%,100%{ transform:scale(1); opacity:1 } 50%{ transform:scale(1.35); opacity:.55 } }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-6px) } }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+
+<div id="app">
+
+  <!-- ═══════════ TITRE ═══════════ -->
+  <section class="screen on" id="s-title">
+    <div class="sun"></div>
+    <svg id="title-island" viewBox="0 0 1000 780" aria-hidden="true"></svg>
+    <h1 class="display"><span class="t-op">Operación</span><span class="t-adri">Adri</span></h1>
+    <p class="tag">Ibiza. Sept amis. Une mission&nbsp;: sortir Adri de l’hôpital.</p>
+    <div id="title-btns">
+      <button class="btn" id="btn-play">Jouer</button>
+      <button class="btn ghost" id="btn-continue" style="display:none">Reprendre la mission</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ BRIEFING ═══════════ -->
+  <section class="screen" id="s-intro">
+    <canvas id="intro-scene"></canvas>
+    <div id="intro-loc"><span class="label">Villa de Cala Molí — 21&nbsp;h&nbsp;47</span></div>
+    <div id="intro-box">
+      <div id="intro-who">
+        <div class="avatar-chip" id="intro-avatar"></div>
+        <div id="intro-name"></div>
+      </div>
+      <div id="intro-text"></div>
+      <div id="intro-next">Toucher pour continuer ▸</div>
+    </div>
+  </section>
+
+  <!-- ═══════════ MAP ═══════════ -->
+  <section class="screen" id="s-map">
+    <div id="map-wrap"><svg id="map-svg" viewBox="0 0 1000 780" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div id="hud-top">
+      <div id="hud-row">
+        <div id="hud-title" class="display">Énergie collective</div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <div id="hud-doses" class="mono">0 dose</div>
+          <button id="btn-mute" aria-label="Son">🔊</button>
+        </div>
+      </div>
+      <div id="hud-bar"><div id="hud-fill"></div></div>
+      <div id="hud-next"></div>
+      <div id="hud-vital">
+        <span id="vital-heart">♥</span>
+        <span id="vital-label" class="label">Vitalité d’Adri</span>
+        <div id="vital-bar"><div id="vital-fill"></div></div>
+        <span id="vital-pct" class="mono">100&nbsp;%</span>
+      </div>
+    </div>
+    <div id="hud-bottom">
+      <button id="active-card">
+        <div class="avatar-chip" id="active-avatar"></div>
+        <div id="active-info">
+          <div id="active-name">—</div>
+          <div class="charge-bar"><div class="charge-fill" id="active-fill"></div></div>
+          <div id="active-charge" class="mono">Charge&nbsp;: 0&nbsp;%</div>
+        </div>
+      </button>
+      <button class="btn ghost" id="btn-team">Équipe</button>
+    </div>
+  </section>
+
+  <!-- ═══════════ ÉQUIPE ═══════════ -->
+  <section class="screen" id="s-team">
+    <h2 class="display">L’équipe</h2>
+    <p class="sub">Choisis qui part sniffer. Les 7 doivent être chargés à 100&nbsp;% pour sauver Adri.</p>
+    <div id="team-grid"></div>
+    <button class="btn" id="team-back">Retour à la carte</button>
+  </section>
+
+  <!-- ═══════════ SPOT ═══════════ -->
+  <section class="screen" id="s-spot">
+    <div id="spot-bg"></div>
+    <button id="spot-back-top">◂ Carte</button>
+    <div id="spot-panel">
+      <h2 id="spot-name" class="display"></h2>
+      <p id="spot-desc"></p>
+      <p id="spot-aff"></p>
+      <div id="spot-actions">
+        <button class="btn" id="btn-sniff">Sniffer l’énergie</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ JEU ═══════════ -->
+  <section class="screen" id="s-game">
+    <canvas id="game-canvas"></canvas>
+    <div id="game-hud">
+      <div class="pill" id="g-doses">+0</div>
+      <div class="pill" id="g-cool" aria-label="Sang-froid">♥♥♥</div>
+      <div class="pill" id="g-timer">30</div>
+      <button id="g-quit">Abandonner</button>
+    </div>
+    <div id="game-result">
+      <div id="gr-big" class="display"></div>
+      <div id="gr-doses" class="mono"></div>
+      <div id="gr-note"></div>
+      <div id="gr-btns">
+        <button class="btn ghost" id="gr-map">Carte</button>
+        <button class="btn" id="gr-again">Encore une ligne</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ SNORKELLING (pénalité de chavirage) ═══════════ -->
+  <section class="screen" id="s-snorkel">
+    <canvas id="snorkel-canvas"></canvas>
+    <div id="snorkel-hud">
+      <div id="snk-title" class="display">Reprends ton souffle</div>
+      <div id="snk-sub">Tu as trop forcé — tes potes t’ont jeté à l’eau. Suis le poisson doré du doigt pour te calmer et remonter.</div>
+      <div id="snk-breath-wrap"><div id="snk-breath"></div></div>
+      <div id="snk-breath-label" class="label">Souffle</div>
+    </div>
+  </section>
+
+  <!-- ═══════════ DÉFAITE (Adri s'éteint) ═══════════ -->
+  <section class="screen" id="s-defeat">
+    <div id="defeat-flat"></div>
+    <h1 class="display">Trop tard…</h1>
+    <p id="defeat-text">La vitalité d’Adri s’est éteinte avant que l’équipe ne soit prête. Le moniteur cardiaque de Can Misses tire un trait. Trop de virées, trop de chavirages, trop de temps perdu à Eivissa.</p>
+    <p id="defeat-sub">La prochaine fois&nbsp;: moins de précipitation, des lignes propres, et personne ne chavire.</p>
+    <button class="btn" id="btn-retry">Reprendre la mission</button>
+  </section>
+
+  <!-- ═══════════ VICTOIRE ═══════════ -->
+  <section class="screen" id="s-victory">
+    <h1 class="display">Adri est libre&nbsp;!</h1>
+    <div id="v-team"></div>
+    <p id="v-text">Chambre 777, 3<sup>e</sup> étage. Sept silhouettes chargées à bloc, un fauteuil roulant lancé à pleine vitesse dans les couloirs de Can Misses, et un garde de sécurité encore en train de chercher ses lunettes. Retour à la villa de Cala Molí — le coucher de soleil n’a jamais été aussi beau.</p>
+    <button class="btn" id="btn-replay">Rejouer la mission</button>
+    <p id="v-disclaimer">Aucune véritable poudre n’a été consommée durant cette mission. La seule énergie vitale homologuée, ce sont les potes. Buvez de l’eau.</p>
+  </section>
+
+  <div id="toast"></div>
+  <div id="flash"></div>
+</div>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════
+   OPERACIÓN ADRI — jeu mobile single-file
+   Map réaliste d'Ibiza · 7 potes · poudre d'énergie vitale
+   ════════════════════════════════════════════════════════════ */
+
+const $ = s => document.querySelector(s);
+const SAVE_KEY = 'operacion-adri-v2';
+const FINAL_DOSES = 777;
+
+/* ─── enjeu : vitalité d'Adri (intrigue « Adri s'affaiblit ») ─── */
+const SANGFROID = 3;          /* ratés tolérés par session avant de chavirer */
+const VIT_START = 100;
+const VIT_PER_SESSION = 1.5;  /* chaque virée sur l'île coûte du temps à Adri */
+const VIT_PER_CAPSIZE = 6;    /* chavirer = gros coup dur */
+const VIT_SNORKEL_DRIP = 0.5; /* /s pendant que tu barbotes au lieu de sauver Adri */
+
+/* ─────────────── PERSONNAGES ─────────────── */
+const CHARS = {
+  mathieu:  { name:'Mathieu',  color:'#FF6B4A', body:'big',    hair:'receding', h:1.00, role:'Grand, golfes assumés, gros ventre stratégique.' },
+  marine:   { name:'Marine',   color:'#FF3E8F', body:'slim',   hair:'long',     h:0.90, role:'La boussole du groupe. Sent l’énergie à 3 km.' },
+  yo:       { name:'Yo',       color:'#2EC4B6', body:'slim',   hair:'ponytail', h:0.92, role:'Fin comme une paille. Queue de cheval aérodynamique.' },
+  felix:    { name:'Félix',    color:'#9B5DE5', body:'bigS',   hair:'dark',     h:0.85, role:'Brun foncé, gros ventre aussi, centre de gravité bas.' },
+  clem:     { name:'Clem',     color:'#F79237', body:'muscle', hair:'light',    h:0.98, role:'Grand, musclé, châtain clair. Ouvre les portes fermées.' },
+  thomas:   { name:'Thomas',   color:'#3D9BE9', body:'big',    hair:'bald',     h:1.00, role:'Grand, chauve, gros bide. Le cerveau brillant. Littéralement.' },
+  thibault: { name:'Thibault', color:'#3E6B4F', body:'slim',   hair:'dreads',   h:1.00, role:'Grand, fin, dreadlocks jusqu’aux reins. Zen mais efficace.' },
+};
+const CHAR_IDS = Object.keys(CHARS);
+
+/* ─────────────── SPOTS (géographie réelle d'Ibiza) ─────────────── */
+const SPOTS = [
+  { id:'villa',      name:'Villa Cala Molí',   x:112, y:505, type:'base',
+    desc:'Le QG. Vue imprenable sur la mer, réunions secrètes au coucher du soleil.' },
+  { id:'calacomte',  name:'Cala Comte',        x:138, y:402, tier:0, style:'wave',   pal:'beach',
+    desc:'Eau turquoise, sunsets légendaires. L’énergie scintille à fleur de sable.' },
+  { id:'calatarida', name:'Cala Tarida',       x:128, y:478, tier:0, style:'straight', pal:'beach',
+    desc:'Plage tranquille le jour, gisement d’énergie dorée la nuit.' },
+  { id:'santantoni', name:'Sant Antoni',       x:288, y:362, tier:0, style:'wave',   pal:'sunset', aff:'mathieu',
+    desc:'Le Sunset Strip. La musique du Café del Mar fait remonter la poudre sur les rochers.' },
+  { id:'amnesia',    name:'Amnesia',           x:472, y:436, tier:1, style:'zigzag', pal:'club',   aff:'felix',
+    desc:'Sant Rafel, 4 h du matin. Sous les lasers, l’énergie tombe du plafond.' },
+  { id:'benirras',   name:'Benirràs',          x:585, y:130, tier:1, style:'wave',   pal:'mystic', aff:'yo',
+    desc:'Les tambours du dimanche soir font vibrer la baie. L’énergie sort du sable en rythme.' },
+  { id:'esvedra',    name:'Es Vedrà',          x:75,  y:610, tier:2, style:'spiral', pal:'mystic', aff:'marine',
+    desc:'Le rocher magnétique. Les légendes disent que c’est l’un des lieux les plus énergétiques du monde.' },
+  { id:'bossa',      name:'Platja d’en Bossa', x:505, y:585, tier:2, style:'zigzag', pal:'club', aff:'clem',
+    desc:'Ushuaïa d’un côté, Hï de l’autre. L’énergie coule directement des podiums.' },
+  { id:'escanar',    name:'Es Canar',          x:845, y:325, tier:2, style:'steps',  pal:'sunset', aff:'thibault',
+    desc:'Le marché hippie de Punta Arabí. Poudre artisanale, commerce équitable, colliers offerts.' },
+  { id:'salines',    name:'Ses Salines',       x:470, y:695, tier:3, style:'straight', pal:'beach',
+    desc:'Des lignes blanches à perte de vue. Certaines ne sont pas du sel.' },
+  { id:'daltvila',   name:'Dalt Vila',         x:570, y:530, tier:3, style:'steps',  pal:'night',  aff:'thomas',
+    desc:'La citadelle d’Eivissa. Mille ans d’énergie stockée dans les remparts.' },
+  { id:'portinatx',  name:'Portinatx',         x:728, y:85,  tier:3, style:'wave',   pal:'mystic',
+    desc:'Le phare du bout du monde. La réserve secrète du nord de l’île.' },
+  { id:'hospital',   name:'Hospital Can Misses', x:483, y:503, type:'final',
+    desc:'Adri est au 3e étage, chambre 777. On entre, on le charge, on ressort. Personne ne nous arrête.' },
+];
+const TIERS = [0, 120, 280, 450];
+const TIER_NAMES = ['', 'Amnesia + Benirràs', 'Es Vedrà + Platja d’en Bossa + Es Canar', 'Ses Salines + Dalt Vila + Portinatx'];
+
+/* palettes des mini-jeux */
+const PALS = {
+  beach:  { top:'#0E3A5C', bot:'#2EC4B6', glow:'#FFE08A' },
+  sunset: { top:'#2A1A4A', bot:'#FF6B4A', glow:'#FFD98A' },
+  club:   { top:'#0B0518', bot:'#3D1258', glow:'#FF3E8F' },
+  mystic: { top:'#131B3E', bot:'#5B2B7A', glow:'#B79CFF' },
+  night:  { top:'#070D1C', bot:'#1B3B5C', glow:'#F5C84C' },
+};
+
+/* ─────────────── ÉTAT ─────────────── */
+let state = null;
+function freshState(){
+  const charges = {}; CHAR_IDS.forEach(id => charges[id] = 0);
+  return { doses:0, charges, active:'mathieu', introDone:false, won:false, seenTiers:[0], vitality:VIT_START };
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || typeof s.doses !== 'number' || !s.charges) return null;
+    const base = freshState();
+    return { ...base, ...s, charges:{ ...base.charges, ...s.charges } };
+  }catch(e){ return null; }
+}
+
+function unlockedTier(){
+  let t = 0;
+  for(let i = 1; i < TIERS.length; i++) if(state.doses >= TIERS[i]) t = i;
+  return t;
+}
+function allCharged(){ return CHAR_IDS.every(id => state.charges[id] >= 100); }
+function finalReady(){ return state.doses >= FINAL_DOSES && allCharged(); }
+function spotUnlocked(s){
+  if(s.type === 'base') return true;
+  if(s.type === 'final') return finalReady();
+  return s.tier <= unlockedTier();
+}
+/* vitalité d'Adri : baisse => si elle atteint 0, la mission est perdue.
+   Retourne true si la défaite vient d'être déclenchée. */
+function drainVitality(amount){
+  if(state.won) return false;
+  state.vitality = Math.max(0, state.vitality - amount);
+  save();
+  if(state.vitality <= 0){ triggerDefeat(); return true; }
+  return false;
+}
+let defeated = false;
+function triggerDefeat(){
+  if(defeated || state.won) return;
+  defeated = true;
+  G = null; SNK = null; loopGen++;   /* coupe toute boucle de jeu en cours */
+  Snd.flatline(); vibrate([120, 80, 200]);
+  show('#s-defeat');
+}
+
+/* ─────────────── AUDIO (WebAudio, tout généré) ─────────────── */
+const Snd = (() => {
+  let ctx = null, muted = false;
+  function ac(){
+    if(!ctx){ try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+    /* iOS passe le contexte en état "interrupted" (non standard) après un appel : resume dès que non-running */
+    if(ctx && ctx.state !== 'running'){ try{ ctx.resume(); }catch(e){} }
+    return ctx;
+  }
+  function noise(dur){
+    const c = ac(); if(!c) return null;
+    const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf; return src;
+  }
+  return {
+    unlock(){ ac(); },
+    toggle(){ muted = !muted; return muted; },
+    get muted(){ return muted; },
+    sniff(){
+      if(muted) return; const c = ac(); if(!c) return;
+      const src = noise(0.4); if(!src) return;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 2.5;
+      f.frequency.setValueAtTime(300, c.currentTime);
+      f.frequency.exponentialRampToValueAtTime(2400, c.currentTime + 0.32);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.5, c.currentTime + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.4);
+      src.connect(f).connect(g).connect(c.destination); src.start();
+    },
+    ding(step){
+      if(muted) return; const c = ac(); if(!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = 620 + (step || 0) * 90;
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.35, c.currentTime + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.45);
+      o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.5);
+    },
+    fail(){
+      if(muted) return; const c = ac(); if(!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(220, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(80, c.currentTime + 0.3);
+      g.gain.setValueAtTime(0.18, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.32);
+      o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.35);
+    },
+    fanfare(){
+      if(muted) return; const c = ac(); if(!c) return;
+      [0, 4, 7, 12, 16].forEach((semi, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle'; o.frequency.value = 440 * Math.pow(2, semi / 12);
+        const t = c.currentTime + i * 0.13;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+        o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.65);
+      });
+    },
+    splash(){ /* chute à l'eau (chavirage) */
+      if(muted) return; const c = ac(); if(!c) return;
+      const src = noise(0.7); if(!src) return;
+      const f = c.createBiquadFilter(); f.type = 'lowpass';
+      f.frequency.setValueAtTime(1800, c.currentTime);
+      f.frequency.exponentialRampToValueAtTime(200, c.currentTime + 0.6);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.5, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.7);
+      src.connect(f).connect(g).connect(c.destination); src.start();
+    },
+    flatline(){ /* moniteur cardiaque : le trait continu */
+      if(muted) return; const c = ac(); if(!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.28, c.currentTime + 0.05);
+      g.gain.setValueAtTime(0.28, c.currentTime + 1.7);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 2.1);
+      o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 2.15);
+    },
+  };
+})();
+function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* ─────────────── AVATARS SVG ─────────────── */
+const SKIN = '#F2C9A0', SKIN_D = '#E0B287';
+function avatarSVG(id, opts){
+  const c = CHARS[id] || { color:'#888', body:'slim', hair:'none', h:1 };
+  const full = opts && opts.full;                 /* buste seul ou corps entier */
+  const col = c.color;
+  const headY = 34, headR = 24 * (id === 'felix' ? 1.04 : 1);
+  let hair = '', body = '', extras = '';
+
+  /* corps */
+  const bw = { big:34, bigS:32, muscle:30, slim:20 }[c.body] || 22;
+  if(full){
+    const bellyR = { big:30, bigS:28, muscle:0, slim:0 }[c.body] || 0;
+    const shW = c.body === 'muscle' ? 40 : bw * 0.9;
+    body = `
+      <path d="M ${60-shW} 74 Q 60 ${c.body==='muscle'?58:64} ${60+shW} 74 L ${60+bw} 126 Q 60 ${126+(bellyR?14:6)} ${60-bw} 126 Z" fill="${col}"/>
+      ${bellyR ? `<ellipse cx="60" cy="112" rx="${bellyR}" ry="${bellyR*0.82}" fill="${col}" stroke="rgba(0,0,0,.14)" stroke-width="2"/>` : ''}
+      ${c.body === 'muscle' ? `<path d="M 30 78 Q 40 68 50 76 M 70 76 Q 80 68 90 78" stroke="rgba(0,0,0,.16)" stroke-width="3" fill="none"/>` : ''}
+      <rect x="${60-bw-6}" y="126" width="${bw*0.72}" height="26" rx="8" fill="#26314c"/>
+      <rect x="${60+6+bw*0.28}" y="126" width="${bw*0.72}" height="26" rx="8" fill="#26314c"/>`;
+  } else {
+    body = `<path d="M ${60-bw-6} 96 Q 60 ${72} ${60+bw+6} 96 L ${60+bw+6} 120 L ${60-bw-6} 120 Z" fill="${col}"/>`;
+  }
+
+  /* cheveux */
+  switch(c.hair){
+    case 'receding': /* Mathieu — golfes profonds */
+      hair = `<path d="M 38 26 Q 40 12 60 11 Q 80 12 82 26 Q 82 30 78 28 Q 74 18 68 20 Q 64 21 62 17 Q 60 14 58 17 Q 56 21 52 20 Q 46 18 42 28 Q 38 30 38 26 Z" fill="#8A6B4A"/>`;
+      break;
+    case 'dark': /* Félix — brun foncé court */
+      hair = `<path d="M 36 30 Q 36 8 60 8 Q 84 8 84 30 Q 84 34 80 32 Q 78 16 60 16 Q 42 16 40 32 Q 36 34 36 30 Z" fill="#2B1D12"/>
+              <path d="M 38 28 Q 42 12 60 12 Q 78 12 82 28 L 82 24 Q 76 10 60 10 Q 44 10 38 24 Z" fill="#2B1D12"/>`;
+      break;
+    case 'bald': /* Thomas — reflet */
+      hair = `<ellipse cx="50" cy="18" rx="8" ry="4" fill="rgba(255,255,255,.55)" transform="rotate(-18 50 18)"/>`;
+      break;
+    case 'ponytail': /* Yo */
+      hair = `<path d="M 37 28 Q 38 10 60 9 Q 82 10 83 28 Q 83 32 79 30 Q 76 15 60 15 Q 44 15 41 30 Q 37 32 37 28 Z" fill="#4A3220"/>
+              <path d="M 82 22 Q 96 26 94 52 Q 93 62 88 60 Q 90 40 80 30 Z" fill="#4A3220"/>
+              <circle cx="83" cy="27" r="4.5" fill="#C9A96B"/>`;
+      break;
+    case 'light': /* Clem — châtain clair coiffé */
+      hair = `<path d="M 36 28 Q 37 7 60 7 Q 83 7 84 28 Q 84 33 80 30 Q 79 14 60 13 Q 41 14 40 30 Q 36 33 36 28 Z" fill="#B8935F"/>
+              <path d="M 44 12 Q 52 4 66 8" stroke="#B8935F" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+      break;
+    case 'dreads': /* Thibault — longues dreadlocks */
+      hair = `<path d="M 37 27 Q 39 9 60 8 Q 81 9 83 27 Q 83 31 79 29 Q 76 15 60 15 Q 44 15 41 29 Q 37 31 37 27 Z" fill="#241811"/>`;
+      for(let i = 0; i < 7; i++){
+        const dx = 38 + i * 7.4, sw = (i % 2 ? 1 : -1) * (3 + i % 3);
+        const len = full ? 96 : 66;
+        hair += `<path d="M ${dx} 24 Q ${dx + sw} ${24 + len * 0.5} ${dx + sw * 0.4} ${24 + len}" stroke="#241811" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+      }
+      break;
+    case 'long': /* Marine */
+      hair = `<path d="M 34 30 Q 34 6 60 6 Q 86 6 86 30 L 88 ${full?92:66} Q 88 ${full?100:74} 78 ${full?96:70} L 76 34 Q 74 16 60 16 Q 46 16 44 34 L 42 ${full?96:70} Q 32 ${full?100:74} 32 ${full?92:66} Z" fill="#6B4A2E"/>`;
+      break;
+  }
+
+  /* lunettes de mission + sourire */
+  const face = `
+    <circle cx="60" cy="${headY}" r="${headR}" fill="${SKIN}"/>
+    <path d="M ${60-headR*0.75} ${headY+headR*0.55} Q 60 ${headY+headR*0.95} ${60+headR*0.75} ${headY+headR*0.55}" fill="none" stroke="${SKIN_D}" stroke-width="0" />
+    <g>
+      <rect x="42" y="${headY-8}" width="15" height="11" rx="4" fill="#10131c"/>
+      <rect x="63" y="${headY-8}" width="15" height="11" rx="4" fill="#10131c"/>
+      <path d="M 57 ${headY-3} L 63 ${headY-3}" stroke="#10131c" stroke-width="3"/>
+      <path d="M 44 ${headY-5} l 4 -1" stroke="rgba(255,255,255,.6)" stroke-width="2"/>
+    </g>
+    <path d="M 52 ${headY+13} Q 60 ${headY+19} 68 ${headY+13}" stroke="#8A5A3A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M 60 ${headY+2} q 3 4 0 7" stroke="${SKIN_D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+
+  const scale = c.h, vb = full ? '0 0 120 160' : '0 0 120 120';
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(60 ${full?158:118}) scale(${scale}) translate(-60 ${full?-158:-118})">
+      ${body}${face}${hair}${extras}
+    </g></svg>`;
+}
+function chipHTML(id){ return `<div class="avatar-chip">${avatarSVG(id)}</div>`; }
+
+/* ─────────────── MAP D'IBIZA (SVG) ─────────────── */
+/* littoral — points réels approchés (sens horaire depuis Portinatx) */
+const COAST = [
+  [729,78],[664,96],[608,112],[583,123],[548,108],[500,124],[452,148],[404,196],
+  [352,252],[300,304],[262,338],[292,360],[268,394],[196,404],[136,398],[118,428],
+  [126,476],[112,505],[118,528],[108,560],[138,608],[190,622],[248,626],[302,634],
+  [356,652],[418,688],[462,716],[476,724],[498,692],[498,644],[500,590],[538,556],
+  [560,532],[590,516],[610,498],[658,472],[728,436],[746,396],[752,368],[798,346],
+  [852,324],[884,286],[892,232],[896,152],[868,118],[806,94],
+];
+function smoothPath(pts, closed){
+  /* Catmull-Rom → Bézier */
+  const n = pts.length;
+  const get = i => pts[((i % n) + n) % n];
+  let d = `M ${pts[0][0]} ${pts[0][1]} `;
+  const last = closed ? n : n - 1;
+  for(let i = 0; i < last; i++){
+    const p0 = get(i - 1), p1 = get(i), p2 = get(i + 1), p3 = get(i + 2);
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += `C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2[0]} ${p2[1]} `;
+  }
+  return d + (closed ? 'Z' : '');
+}
+const ISLAND_PATH = smoothPath(COAST, true);
+
+function islandBaseSVG(detail, pfx){
+  /* fond de carte commun (titre + map) */
+  let s = `
+  <defs>
+    <radialGradient id="${pfx}Sea" cx="50%" cy="42%" r="85%">
+      <stop offset="0%" stop-color="#16406B"/><stop offset="55%" stop-color="#0F2A4C"/><stop offset="100%" stop-color="#081527"/>
+    </radialGradient>
+    <linearGradient id="${pfx}Land" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3E6B4F"/><stop offset="55%" stop-color="#4C7A56"/><stop offset="100%" stop-color="#6B8A5A"/>
+    </linearGradient>
+    <radialGradient id="${pfx}Glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F5C84C" stop-opacity=".9"/><stop offset="100%" stop-color="#F5C84C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="-400" y="-400" width="1800" height="1600" fill="url(#${pfx}Sea)"/>
+  <path d="${ISLAND_PATH}" fill="none" stroke="rgba(146,196,222,.35)" stroke-width="26" opacity=".35"/>
+  <path d="${ISLAND_PATH}" fill="none" stroke="rgba(146,196,222,.5)" stroke-width="12" opacity=".5"/>
+  <path d="${ISLAND_PATH}" fill="url(#${pfx}Land)" stroke="#F2E3C6" stroke-width="3.5"/>`;
+
+  /* îlots */
+  s += `
+  <path d="M 52 622 L 75 588 L 96 626 Q 74 638 52 622 Z" fill="#5A6B7A" stroke="#F2E3C6" stroke-width="2.5"/>
+  <ellipse cx="104" cy="633" rx="9" ry="5" fill="#5A6B7A" stroke="#F2E3C6" stroke-width="2"/>
+  <ellipse cx="198" cy="336" rx="16" ry="6" transform="rotate(-28 198 336)" fill="#4C7A56" stroke="#F2E3C6" stroke-width="2"/>
+  <ellipse cx="936" cy="196" rx="17" ry="7" transform="rotate(-20 936 196)" fill="#4C7A56" stroke="#F2E3C6" stroke-width="2"/>`;
+
+  if(detail){
+    /* relief, salines, routes */
+    s += `
+    <g opacity=".5" fill="#2E5240">
+      <ellipse cx="480" cy="200" rx="120" ry="52"/><ellipse cx="620" cy="250" rx="90" ry="40"/>
+      <ellipse cx="330" cy="300" rx="70" ry="34"/><ellipse cx="700" cy="160" rx="60" ry="28"/>
+    </g>
+    <g opacity=".8">
+      <path d="M 440 690 L 500 690 L 500 712 L 445 710 Z" fill="#E8B4C8" opacity=".8"/>
+      <path d="M 448 678 L 495 678 L 496 688 L 446 688 Z" fill="#F2D6E0" opacity=".7"/>
+    </g>
+    <g stroke="#D9C08A" stroke-width="3.5" stroke-dasharray="9 8" fill="none" opacity=".55">
+      <path d="M 552 528 Q 510 480 472 438 Q 400 396 300 366"/>
+      <path d="M 560 522 Q 640 450 748 372"/>
+      <path d="M 545 540 Q 480 590 452 660"/>
+      <path d="M 470 440 Q 520 300 583 136"/>
+    </g>
+    <g fill="rgba(242,227,198,.9)">
+      <rect x="418" y="636" width="34" height="6" rx="3" transform="rotate(24 435 639)"/>
+    </g>`;
+  }
+  return s;
+}
+
+/* carte en mode "cover" : plus grande que l'écran, pan au doigt (scroll natif) */
+let mapLaidOut = false, lastMapW = 0;
+function layoutMap(force){
+  const wrap = $('#map-wrap'), svg = $('#map-svg');
+  const cw = wrap.clientWidth, chh = wrap.clientHeight;
+  if(!cw || !chh) return; /* écran pas encore affiché : on réessaiera après show() */
+  const scale = Math.max(cw / 1000, chh / 780) * 1.12;
+  svg.style.width = Math.round(1000 * scale) + 'px';
+  svg.style.height = Math.round(780 * scale) + 'px';
+  if(!mapLaidOut || force){
+    /* centre sur le cœur de l'île */
+    wrap.scrollLeft = 470 * scale - cw / 2;
+    wrap.scrollTop = 430 * scale - chh / 2;
+    mapLaidOut = true;
+  }
+  lastMapW = cw;
+}
+addEventListener('resize', () => {
+  if($('#s-map').classList.contains('on')){
+    /* vraie rotation → recentre ; simple repli de barre Safari → conserve le pan */
+    layoutMap(Math.abs(($('#map-wrap').clientWidth || 0) - lastMapW) > 80);
+  }
+});
+
+function renderMap(){
+  const svg = $('#map-svg');
+  const tier = unlockedTier();
+  let s = islandBaseSVG(true, 'm');
+
+  s += `<text class="sea-label" x="500" y="770">MAR MEDITERRÀNIA</text>
+        <text class="sea-label" x="640" y="758" font-size="14" letter-spacing=".1em">→ Formentera</text>`;
+
+  for(const sp of SPOTS){
+    const un = spotUnlocked(sp);
+    const isBase = sp.type === 'base', isFinal = sp.type === 'final';
+    const affId = sp.aff, affFull = affId && state.charges[affId] >= 100;
+    s += `<g class="spot-g" data-spot="${sp.id}">`;
+    if(un && !isBase) s += `<circle cx="${sp.x}" cy="${sp.y}" r="34" fill="url(#mGlow)" style="animation:pulse 2.2s infinite; transform-origin:${sp.x}px ${sp.y}px"/>`;
+    s += `<circle cx="${sp.x}" cy="${sp.y}" r="42" fill="rgba(7,12,25,.01)"/>`; /* zone tactile */
+    if(isBase){
+      s += `<g transform="translate(${sp.x} ${sp.y})">
+        <rect x="-13" y="-6" width="26" height="16" rx="3" fill="#F2E3C6" stroke="#0A1428" stroke-width="2.5"/>
+        <path d="M -17 -4 L 0 -18 L 17 -4 Z" fill="#FF6B4A" stroke="#0A1428" stroke-width="2.5"/>
+      </g>`;
+    } else if(isFinal){
+      const lockCol = un ? '#FF4D5E' : '#5A6478';
+      s += `<g transform="translate(${sp.x} ${sp.y})">
+        <rect x="-14" y="-14" width="28" height="28" rx="7" fill="${lockCol}" stroke="#0A1428" stroke-width="2.5"/>
+        <path d="M -7 0 L 7 0 M 0 -7 L 0 7" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      </g>`;
+      if(un) s += `<circle cx="${sp.x}" cy="${sp.y}" r="40" fill="none" stroke="#FF4D5E" stroke-width="3" style="animation:pulse 1.1s infinite; transform-origin:${sp.x}px ${sp.y}px"/>`;
+    } else if(un){
+      s += `<circle cx="${sp.x}" cy="${sp.y}" r="13" fill="#F5C84C" stroke="#0A1428" stroke-width="3"/>
+            <circle cx="${sp.x}" cy="${sp.y}" r="5" fill="#FFF6DA"/>`;
+      if(affId){
+        s += `<circle cx="${sp.x + 16}" cy="${sp.y - 16}" r="9" fill="${CHARS[affId].color}" stroke="#0A1428" stroke-width="2"/>
+              <text x="${sp.x + 16}" y="${sp.y - 11.5}" text-anchor="middle" font-size="12" font-weight="900" fill="#0A1428">${affFull ? '✓' : '★'}</text>`;
+      }
+    } else {
+      s += `<circle cx="${sp.x}" cy="${sp.y}" r="12" fill="#3A4458" stroke="#0A1428" stroke-width="3"/>
+            <path d="M ${sp.x - 4} ${sp.y - 1} v -3 a 4 4 0 0 1 8 0 v 3 z m -2 0 h 12 v 8 h -12 z" fill="#8B96AA"/>`;
+    }
+    const ly = sp.y + (isBase ? 32 : 30);
+    const anchor = sp.x < 150 ? 'start' : (sp.x > 850 ? 'end' : 'middle');
+    const lx = sp.x < 150 ? sp.x - 20 : (sp.x > 850 ? sp.x + 20 : sp.x);
+    s += `<text class="spot-label ${un ? '' : 'locked'}" x="${lx}" y="${ly}" style="text-anchor:${anchor}">${sp.name}</text></g>`;
+  }
+  svg.innerHTML = s;
+  layoutMap(false);
+
+  svg.querySelectorAll('.spot-g').forEach(g => {
+    g.addEventListener('click', () => onSpotTap(g.dataset.spot));
+  });
+
+  /* HUD */
+  $('#hud-doses').textContent = `${state.doses} dose${state.doses > 1 ? 's' : ''}`;
+  const pct = Math.min(100, state.doses / FINAL_DOSES * 100);
+  $('#hud-fill').style.width = pct + '%';
+  let next = '';
+  if(tier < 3) next = `Prochaine zone à ${TIERS[tier + 1]} doses — ${TIER_NAMES[tier + 1]}`;
+  else if(!finalReady()){
+    const parts = [];
+    const miss = FINAL_DOSES - state.doses;
+    if(miss > 0) parts.push(`${miss} dose${miss > 1 ? 's' : ''} manquante${miss > 1 ? 's' : ''}`);
+    const notFull = CHAR_IDS.filter(id => state.charges[id] < 100).length;
+    if(notFull) parts.push(`${notFull} membre${notFull > 1 ? 's' : ''} de l’équipe pas encore à 100 %`);
+    next = `Objectif hôpital : ${parts.join(' · ')}`;
+  } else next = 'TOUT EST PRÊT. Direction l’hôpital Can Misses !';
+  $('#hud-next').textContent = next;
+  renderVital();
+  renderActiveCard();
+}
+function renderVital(){
+  const v = Math.round(state.vitality);
+  $('#vital-fill').style.width = Math.max(0, state.vitality) + '%';
+  $('#vital-pct').innerHTML = v + '\u00a0%';
+  $('#hud-vital').classList.toggle('crit', state.vitality <= 25);
+}
+function renderActiveCard(){
+  const id = state.active, ch = state.charges[id];
+  $('#active-avatar').innerHTML = avatarSVG(id);
+  $('#active-name').textContent = CHARS[id].name;
+  const f = $('#active-fill');
+  f.style.width = Math.min(100, ch) + '%';
+  f.classList.toggle('full', ch >= 100);
+  $('#active-charge').textContent = ch >= 100 ? 'À BLOC ✓' : `Charge : ${ch} %`;
+}
+
+/* ─────────────── NAVIGATION ÉCRANS ─────────────── */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  $(id).classList.add('on');
+  /* le centrage de la carte n'est possible qu'une fois l'écran réellement rendu */
+  if(id === '#s-map') requestAnimationFrame(() => layoutMap(false));
+}
+let toastT = null;
+function toast(msg, ms){
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 2600);
+}
+function flash(){
+  const f = $('#flash');
+  f.style.transition = 'none'; f.style.opacity = '.75';
+  requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = '0'; });
+}
+
+/* ─────────────── TITRE ─────────────── */
+function initTitle(){
+  $('#title-island').innerHTML = islandBaseSVG(false, 't') +
+    `<circle cx="483" cy="503" r="16" fill="#FF4D5E" stroke="#0A1428" stroke-width="3" style="animation:pulse 1.4s infinite; transform-origin:483px 503px"/>
+     <text x="483" y="470" text-anchor="middle" font-size="26" font-weight="800" fill="#F2E3C6" style="paint-order:stroke" stroke="rgba(7,12,25,.8)" stroke-width="5">ADRI EST ICI</text>`;
+  const saved = load();
+  if(saved && saved.introDone && !saved.won) $('#btn-continue').style.display = '';
+  $('#btn-play').addEventListener('click', () => {
+    Snd.unlock(); defeated = false; state = freshState(); save(); startIntro();
+  });
+  $('#btn-continue').addEventListener('click', () => {
+    Snd.unlock(); defeated = false; state = load() || freshState(); renderMap(); show('#s-map');
+  });
+}
+
+/* ─────────────── BRIEFING ─────────────── */
+const INTRO = [
+  ['mathieu',  'Les gars. Adri est retenu à l’hôpital Can Misses depuis trois jours. Les médecins disent qu’il est « fatigué ». Foutaises.'],
+  ['marine',   'Il lui faut de l’énergie vitale. La vraie. Celle qui dort dans les plus beaux recoins de l’île — plages, falaises, clubs, marchés.'],
+  ['thomas',   'Poudre dorée. On la sniffe sur place, on se charge à 100 %, et quand on est TOUS à bloc… on va le chercher.'],
+  ['yo',       'Chaque spot a son gardien idéal. Regardez les étoiles sur la carte : au bon endroit, la bonne personne aspire deux fois plus.'],
+  ['clem',     'L’île se débloque par zones. Plus on accumule de doses, plus on va loin. Es Vedrà, Dalt Vila, Portinatx… tout y passera.'],
+  ['thibault', `À ${FINAL_DOSES} doses collectives et sept jauges pleines, les portes de Can Misses ne tiendront pas.`],
+  ['marine',   'Mais attention : Adri s’affaiblit d’heure en heure là-bas. Chaque virée lui coûte du temps — et si on force trop et qu’on chavire, il décroche plus vite. Suivez les lignes proprement.'],
+  ['yo',       'Trois ratés dans une session et vous partez en vrille : on vous jette à l’eau pour vous calmer. Snorkelling forcé, temps perdu, Adri qui faiblit. Zéro panique, du sang-froid.'],
+  ['felix',    'Pour Adri.'],
+  ['mathieu',  'POUR ADRI. Rendez-vous sur la carte. Touchez un spot pour vous y téléporter — l’île est à nous.'],
+];
+let introI = 0;
+function startIntro(){
+  introI = 0; drawIntroScene(); show('#s-intro'); renderIntroLine();
+}
+function renderIntroLine(){
+  const [who, txt] = INTRO[introI];
+  $('#intro-avatar').innerHTML = avatarSVG(who);
+  $('#intro-name').textContent = CHARS[who].name;
+  $('#intro-text').textContent = txt;
+  $('#intro-next').textContent = introI === INTRO.length - 1 ? 'Lancer la mission ▸' : 'Toucher pour continuer ▸';
+}
+function drawIntroScene(){
+  const cv = $('#intro-scene'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = innerWidth, h = innerHeight;
+  cv.width = w * dpr; cv.height = h * dpr;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  const x = cv.getContext('2d'); x.scale(dpr, dpr);
+  /* mer + soleil couchant */
+  const horizon = h * 0.42;
+  x.fillStyle = '#FFD98A';
+  x.beginPath(); x.arc(w * 0.5, horizon - 8, Math.min(w, h) * 0.11, 0, Math.PI * 2); x.fill();
+  const sea = x.createLinearGradient(0, horizon, 0, h * 0.62);
+  sea.addColorStop(0, '#E8845C'); sea.addColorStop(0.5, '#7A4E86'); sea.addColorStop(1, '#1B2550');
+  x.fillStyle = sea; x.fillRect(0, horizon, w, h * 0.24);
+  x.fillStyle = 'rgba(255,217,138,.5)';
+  for(let i = 0; i < 14; i++){
+    const yy = horizon + 6 + i * (h * 0.22 / 14);
+    const ww = Math.min(w * 0.3, 20 + i * 10) * (0.6 + Math.random() * 0.4);
+    x.fillRect(w * 0.5 - ww / 2, yy, ww, 2.4);
+  }
+  /* terrasse villa */
+  x.fillStyle = '#141B2E'; x.fillRect(0, h * 0.62, w, h * 0.38);
+  x.strokeStyle = 'rgba(245,200,76,.4)'; x.lineWidth = 2;
+  x.strokeRect(w * 0.06, h * 0.55, w * 0.88, h * 0.09); /* rambarde */
+  for(let i = 0; i <= 8; i++){
+    const xx = w * 0.06 + i * w * 0.11;
+    x.beginPath(); x.moveTo(xx, h * 0.55); x.lineTo(xx, h * 0.64); x.stroke();
+  }
+  /* palmiers silhouettes */
+  const palm = (px, s) => {
+    x.save(); x.translate(px, h * 0.62); x.scale(s, s);
+    x.strokeStyle = '#0B1020'; x.lineWidth = 10; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(14, -70, 6, -120); x.stroke();
+    x.lineWidth = 7;
+    for(let a = 0; a < 6; a++){
+      const ang = -Math.PI / 2 + (a - 2.5) * 0.42;
+      x.beginPath(); x.moveTo(6, -120);
+      x.quadraticCurveTo(6 + Math.cos(ang) * 55, -120 + Math.sin(ang) * 55 + 12, 6 + Math.cos(ang) * 88, -120 + Math.sin(ang) * 88 + 34);
+      x.stroke();
+    }
+    x.restore();
+  };
+  palm(w * 0.1, 1); palm(w * 0.92, 0.8);
+  /* les 7 autour de la table */
+  x.fillStyle = '#0B1020';
+  x.beginPath(); x.ellipse(w * 0.5, h * 0.6, w * 0.17, 12, 0, 0, Math.PI * 2); x.fill();
+  CHAR_IDS.forEach((id, i) => {
+    const ang = Math.PI * (0.15 + 0.7 * i / 6);
+    const px = w * 0.5 - Math.cos(ang) * w * 0.24, py = h * 0.585 - Math.sin(ang) * 26;
+    x.fillStyle = '#0B1020';
+    x.beginPath(); x.arc(px, py - 20, 9, 0, Math.PI * 2); x.fill();          /* tête */
+    x.fillRect(px - 8, py - 13, 16, 20);                                      /* buste */
+    x.fillStyle = CHARS[id].color;
+    x.fillRect(px - 8, py - 12, 16, 4);                                       /* liseré couleur */
+  });
+  /* bougie énergie sur la table */
+  x.fillStyle = '#F5C84C';
+  x.beginPath(); x.arc(w * 0.5, h * 0.588, 5, 0, Math.PI * 2); x.fill();
+  const gl = x.createRadialGradient(w * 0.5, h * 0.588, 2, w * 0.5, h * 0.588, 46);
+  gl.addColorStop(0, 'rgba(245,200,76,.5)'); gl.addColorStop(1, 'rgba(245,200,76,0)');
+  x.fillStyle = gl; x.fillRect(w * 0.5 - 50, h * 0.588 - 50, 100, 100);
+}
+$('#s-intro').addEventListener('click', () => {
+  introI++;
+  if(introI >= INTRO.length){
+    state.introDone = true; save(); renderMap(); show('#s-map');
+    toast('★ = spot d’affinité — la bonne personne y sniffe <b>×2</b>');
+  } else renderIntroLine();
+});
+
+/* ─────────────── ÉQUIPE ─────────────── */
+function renderTeam(){
+  const g = $('#team-grid'); g.innerHTML = '';
+  CHAR_IDS.forEach(id => {
+    const c = CHARS[id], ch = state.charges[id];
+    const card = document.createElement('button');
+    card.className = 'team-card' + (state.active === id ? ' sel' : '');
+    card.innerHTML = `
+      ${ch >= 100 ? '<span class="full-tag">100 %</span>' : ''}
+      <div class="avatar-chip">${avatarSVG(id, { full:true })}</div>
+      <div class="nm">${c.name}</div>
+      <div class="role">${c.role}</div>
+      <div class="charge-bar"><div class="charge-fill ${ch >= 100 ? 'full' : ''}" style="width:${Math.min(100, ch)}%"></div></div>
+      <div class="label mono" style="margin-top:5px">${Math.min(100, ch)} %</div>`;
+    card.addEventListener('click', () => {
+      const st = g.scrollTop; /* le rebuild ne doit pas faire sauter la liste en haut */
+      state.active = id; save(); renderTeam(); renderActiveCard();
+      g.scrollTop = st;
+      vibrate(15);
+    });
+    g.appendChild(card);
+  });
+}
+$('#btn-team').addEventListener('click', () => { renderTeam(); show('#s-team'); });
+$('#active-card').addEventListener('click', () => { renderTeam(); show('#s-team'); });
+$('#team-back').addEventListener('click', () => { renderMap(); show('#s-map'); });
+
+/* ─────────────── SPOT ─────────────── */
+let currentSpot = null;
+function onSpotTap(id){
+  const sp = SPOTS.find(s => s.id === id);
+  if(!sp) return;
+  if(!spotUnlocked(sp)){
+    if(sp.type === 'final'){
+      const need = [];
+      const miss = FINAL_DOSES - state.doses;
+      if(miss > 0) need.push(`${miss} dose${miss > 1 ? 's' : ''}`);
+      const nf = CHAR_IDS.filter(c => state.charges[c] < 100);
+      if(nf.length) need.push(`${nf.map(c => CHARS[c].name).join(', ')} à charger`);
+      toast(`🔒 Hôpital verrouillé — il manque : ${need.join(' + ')}`);
+    } else {
+      toast(`🔒 Zone verrouillée — débloque-la à ${TIERS[sp.tier]} doses`);
+    }
+    vibrate(40);
+    return;
+  }
+  if(sp.type === 'base'){
+    toast('QG Cala Molí — reviens quand tu veux. Le plan est sur la table.');
+    renderTeam(); show('#s-team');
+    return;
+  }
+  /* téléportation */
+  currentSpot = sp;
+  flash(); vibrate([20, 30, 20]); Snd.ding(2);
+  const pal = PALS[sp.pal] || PALS.night;
+  $('#spot-bg').style.background = `linear-gradient(180deg, ${pal.top}, ${pal.bot})`;
+  $('#spot-name').textContent = sp.name;
+  $('#spot-desc').textContent = sp.desc;
+  const aff = sp.aff;
+  if(sp.type === 'final'){
+    $('#spot-aff').textContent = 'MISSION FINALE — toute l’équipe est là.';
+    $('#btn-sniff').textContent = 'Sauver Adri';
+  } else {
+    $('#btn-sniff').textContent = 'Sniffer l’énergie';
+    if(aff){
+      const isActive = state.active === aff;
+      $('#spot-aff').textContent = isActive
+        ? `★ Spot d’affinité de ${CHARS[aff].name} — doses ×2 !`
+        : `★ Spot d’affinité de ${CHARS[aff].name} (bonus ×2 en jouant ce perso ici)`;
+    } else $('#spot-aff').textContent = '';
+  }
+  show('#s-spot');
+}
+$('#spot-back-top').addEventListener('click', () => { renderMap(); show('#s-map'); });
+$('#btn-sniff').addEventListener('click', () => {
+  if(currentSpot.type === 'final') startFinal();
+  else startGame(currentSpot);
+});
+
+/* ─────────────── MINI-JEU SNIFF ─────────────── */
+const cv = $('#game-canvas');
+const ctx = cv.getContext('2d');
+let G = null;      /* état de la partie en cours */
+let loopGen = 0;   /* jeton : une seule boucle rAF vivante à la fois */
+
+function resizeCanvas(){
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+/* rotation / repli de barre Safari en pleine partie : on rescale les lignes,
+   sinon les tracés sortent de l'écran et la projection doigt→ligne devient fausse */
+function rescaleGame(){
+  if(!G || !G.W) return;
+  const nw = innerWidth, nh = innerHeight;
+  if(nw === G.W && nh === G.H) return;
+  const rx = nw / G.W, ry = nh / G.H;
+  G.lines.forEach(L => {
+    L.pts = L.pts.map(p => [p[0] * rx, p[1] * ry]);
+    let total = 0; const cum = [0];
+    for(let i = 1; i < L.pts.length; i++){
+      total += Math.hypot(L.pts[i][0] - L.pts[i-1][0], L.pts[i][1] - L.pts[i-1][1]);
+      cum.push(total);
+    }
+    L.cum = cum; L.total = total;
+  });
+  G.noseX = nw / 2;
+  G.W = nw; G.H = nh;
+}
+addEventListener('resize', () => {
+  resizeCanvas();
+  if(typeof resizeSnorkel === 'function') resizeSnorkel();
+  if($('#s-intro').classList.contains('on')) drawIntroScene();
+  rescaleGame();
+  if(SNK){ SNK.W = innerWidth; SNK.H = innerHeight; }
+});
+
+/* générateur de lignes de poudre */
+function genLine(style, idx, W, H){
+  const pts = [];
+  const margin = 34;
+  const y0 = H * 0.42 + idx * 0; /* zone de jeu : 40-85 % hauteur */
+  const yy = H * (0.46 + Math.random() * 0.3);
+  const x1 = margin + 10, x2 = W - margin - 10;
+  const n = 60;
+  if(style === 'straight'){
+    const y2 = H * (0.46 + Math.random() * 0.3);
+    for(let i = 0; i <= n; i++){ const t = i / n; pts.push([x1 + (x2 - x1) * t, yy + (y2 - yy) * t]); }
+  } else if(style === 'wave'){
+    const amp = 26 + Math.random() * 34, freq = 1.5 + Math.random() * 1.5, ph = Math.random() * Math.PI * 2;
+    for(let i = 0; i <= n; i++){ const t = i / n; pts.push([x1 + (x2 - x1) * t, yy + Math.sin(t * Math.PI * 2 * freq + ph) * amp]); }
+  } else if(style === 'zigzag'){
+    const seg = 4 + Math.floor(Math.random() * 3), amp = 34 + Math.random() * 30;
+    for(let i = 0; i <= n; i++){
+      const t = i / n, k = t * seg, tri = Math.abs(((k % 2) + 2) % 2 - 1) * 2 - 1;
+      pts.push([x1 + (x2 - x1) * t, yy + tri * amp]);
+    }
+  } else if(style === 'steps'){
+    const steps = 4, amp = 30 + Math.random() * 26;
+    for(let i = 0; i <= n; i++){
+      const t = i / n, s = Math.min(steps - 1, Math.floor(t * steps));
+      pts.push([x1 + (x2 - x1) * t, yy + (s % 2 ? amp : -amp)]);
+    }
+  } else if(style === 'spiral'){
+    const cx = W / 2, cyy = H * 0.6, rMax = Math.min(W, H * 0.5) * 0.36;
+    for(let i = 0; i <= n; i++){
+      const t = i / n, ang = t * Math.PI * 3.2 - Math.PI / 2, r = rMax * (1 - t * 0.82);
+      pts.push([cx + Math.cos(ang) * r, cyy + Math.sin(ang) * r * 0.8]);
+    }
+  }
+  /* longueurs cumulées pour la projection */
+  let total = 0; const cum = [0];
+  for(let i = 1; i < pts.length; i++){
+    total += Math.hypot(pts[i][0] - pts[i-1][0], pts[i][1] - pts[i-1][1]);
+    cum.push(total);
+  }
+  return { pts, cum, total, progress:0, done:false, failFx:0 };
+}
+
+function startGame(sp){
+  resizeCanvas();
+  const W = innerWidth, H = innerHeight;
+  const nLines = 4;
+  G = {
+    spot: sp, pal: PALS[sp.pal] || PALS.night,
+    lines: Array.from({length: nLines}, (_, i) => genLine(sp.style, i, W, H)),
+    li: 0,               /* ligne courante */
+    doses: 0, combo: 0, perfect: true,
+    timer: 30, lastT: performance.now(),
+    touching: false, fx: 0, fy: 0,
+    particles: [], sparkles: [],
+    over: false, final: false,
+    noseX: W / 2, noseY: H * 0.24,
+    W, H, gen: ++loopGen,
+    calm: SANGFROID,   /* sang-froid : à 0, on chavire */
+  };
+  $('#g-doses').textContent = '+0';
+  $('#g-timer').textContent = '30';
+  $('#g-timer').classList.remove('low');
+  $('#g-cool').style.display = '';
+  renderCool();
+  $('#game-result').classList.remove('on');
+  show('#s-game');
+  requestAnimationFrame(gameLoop);
+}
+function renderCool(){
+  const full = Math.max(0, G ? G.calm : 0), spent = SANGFROID - full;
+  $('#g-cool').innerHTML = '♥'.repeat(full) + `<span class="spent">${'♥'.repeat(spent)}</span>`;
+  $('#g-cool').classList.toggle('warn', full === 1);
+}
+
+/* projection du doigt sur la ligne courante */
+function trackFinger(x, y){
+  if(!G || G.over) return;
+  const L = G.lines[G.li];
+  if(!L || L.done) return;
+  /* point du path le plus proche de la cible de progression */
+  const targetD = L.progress * L.total;
+  /* cherche l'index courant */
+  let i = 0;
+  while(i < L.cum.length - 1 && L.cum[i + 1] < targetD) i++;
+  /* fenêtre de recherche en avant */
+  let best = -1, bestDist = 1e9;
+  const lookahead = L.total * 0.12 + 40;
+  for(let j = i; j < L.pts.length; j++){
+    if(L.cum[j] > targetD + lookahead) break;
+    const d = Math.hypot(L.pts[j][0] - x, L.pts[j][1] - y);
+    if(d < bestDist){ bestDist = d; best = j; }
+  }
+  const TOL = 44;
+  if(best >= 0 && bestDist <= TOL && L.cum[best] >= targetD - 30){
+    const newProg = Math.max(L.progress, L.cum[best] / L.total);
+    if(newProg > L.progress){
+      /* particules aspirées */
+      const p = L.pts[best];
+      for(let k = 0; k < 3; k++){
+        G.particles.push({ x: p[0] + (Math.random()-0.5)*14, y: p[1] + (Math.random()-0.5)*14,
+          t: 0, dur: 0.4 + Math.random()*0.25, sx: p[0], sy: p[1] });
+      }
+      L.progress = newProg;
+      if(L.progress >= 0.995){ completeLine(L); }
+    }
+  } else if(bestDist > TOL * 2.2 && G.touching && L.progress > 0.02){
+    /* doigt vraiment trop loin EN COURS de suivi → la ligne se dissout ;
+       une simple pose de doigt à côté de la ligne ne punit pas */
+    failLine(L);
+  }
+}
+function completeLine(L){
+  L.done = true; L.progress = 1;
+  const sp = G.spot;
+  const affBonus = sp.aff === state.active ? 2 : 1;
+  const base = (10 + G.combo * 2) * affBonus;
+  G.doses += base; G.combo++;
+  G.li++;
+  Snd.sniff(); Snd.ding(G.combo); vibrate([25, 25, 45]);
+  $('#g-doses').textContent = '+' + G.doses;
+  if(G.li >= G.lines.length) endGame(true);
+}
+function failLine(L){
+  if(L.done || L.failFx > 0 || G.over) return;
+  L.failFx = 0.6; G.combo = 0; G.perfect = false;
+  L.progress = Math.max(0, L.progress - 0.25); /* recul de 25 %, pas reset total */
+  Snd.fail(); vibrate(70);
+  if(G.final) return;                 /* pas de chavirage pendant l'assaut final */
+  G.calm--; renderCool();
+  if(G.calm <= 0) capsize();
+  else if(G.calm === 1) toast('⚠️ Sang-froid au plus bas — un raté de plus et tu chavires !', 1800);
+}
+/* chavirage : trop de ratés dans la session → tout est perdu + snorkelling forcé */
+function capsize(){
+  if(G.over) return;
+  G.over = true;
+  const returnSpot = G.spot;
+  loopGen++;                        /* coupe gameLoop */
+  Snd.splash(); vibrate([90, 50, 90, 50, 140]);
+  flash();
+  const dead = drainVitality(VIT_PER_CAPSIZE);   /* Adri souffre du chaos */
+  G = null;
+  if(dead) return;                  /* la défaite a déjà pris la main */
+  setTimeout(() => startSnorkel(returnSpot), 350);
+}
+function endGame(finished){
+  if(G.over) return;
+  G.over = true;
+  const sp = G.spot, d = G.doses;
+  setTimeout(() => {
+    state.doses += d;
+    /* 1 dose = 1 % de charge : une session parfaite sur son spot d'affinité (104) charge pile à 100 % */
+    state.charges[state.active] = Math.min(100, state.charges[state.active] + d);
+    checkTierUnlock();
+    const dead = drainVitality(VIT_PER_SESSION);  /* chaque virée coûte du temps à Adri */
+    save();
+    if(dead) return;                              /* défaite → on ne montre pas le résultat */
+    const big = d === 0 ? 'Rien sniffé…' : (G.perfect && finished ? 'PARFAIT !' : (finished ? 'Bien joué !' : 'Temps écoulé !'));
+    $('#gr-big').textContent = big;
+    $('#gr-doses').textContent = `+${d} dose${d > 1 ? 's' : ''} d’énergie vitale`;
+    const affNote = sp.aff === state.active ? ' (bonus affinité ×2 inclus)' : '';
+    $('#gr-note').textContent = d === 0
+      ? 'Suis la ligne de poudre avec le doigt, du début à la fin, sans t’en écarter.'
+      : `${CHARS[state.active].name} passe à ${state.charges[state.active]} % de charge${affNote}.`;
+    $('#game-result').classList.add('on');
+    if(finalReady() && !state.won) toast('⚡ TOUT EST PRÊT — l’hôpital Can Misses est débloqué sur la carte !', 4000);
+  }, finished ? 550 : 100);
+}
+function checkTierUnlock(){
+  const t = unlockedTier();
+  if(!state.seenTiers.includes(t)){
+    state.seenTiers.push(t);
+    toast(`🗺️ NOUVELLE ZONE DÉBLOQUÉE — ${TIER_NAMES[t]}`, 3600);
+    Snd.fanfare(); vibrate([30, 40, 30, 40, 80]);
+  }
+}
+
+function gameLoop(now){
+  if(!G || G.final || G.gen !== loopGen) return;
+  const dt = Math.min(0.05, (now - G.lastT) / 1000); G.lastT = now;
+  const W = innerWidth, H = innerHeight;
+
+  if(!G.over){
+    G.timer -= dt;
+    const t = Math.max(0, Math.ceil(G.timer));
+    $('#g-timer').textContent = t;
+    if(G.timer <= 8) $('#g-timer').classList.add('low');
+    if(G.timer <= 0) endGame(false);
+  }
+
+  /* fond */
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, G.pal.top); bg.addColorStop(1, G.pal.bot);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  /* décor : étoiles/scintillement */
+  if(G.sparkles.length < 40 && Math.random() < 0.3)
+    G.sparkles.push({ x: Math.random() * W, y: Math.random() * H * 0.38, a: Math.random() });
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  G.sparkles.forEach(s => {
+    s.a += dt * 2;
+    ctx.globalAlpha = 0.2 + 0.3 * Math.abs(Math.sin(s.a));
+    ctx.fillRect(s.x, s.y, 2, 2);
+  });
+  ctx.globalAlpha = 1;
+
+  /* avatar du sniffeur en haut */
+  drawSnifferHead(W, H);
+
+  /* nom du spot */
+  ctx.fillStyle = 'rgba(250,247,239,.65)';
+  ctx.font = '700 14px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText((G.spot.name + '  ·  ligne ' + Math.min(G.li + 1, G.lines.length) + '/' + G.lines.length).toUpperCase(), W / 2, H * 0.36);
+
+  /* lignes de poudre */
+  G.lines.forEach((L, i) => {
+    if(L.done) return;
+    const active = i === G.li;
+    drawPowderLine(L, active, now);
+  });
+
+  /* paille nez→doigt quand on suit */
+  if(G.touching && !G.over){
+    ctx.strokeStyle = 'rgba(255,224,138,.85)';
+    ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(G.noseX, G.noseY);
+    const mx = (G.noseX + G.fx) / 2 + 18;
+    ctx.quadraticCurveTo(mx, (G.noseY + G.fy) / 2, G.fx, G.fy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(G.noseX, G.noseY);
+    ctx.quadraticCurveTo(mx, (G.noseY + G.fy) / 2, G.fx, G.fy); ctx.stroke();
+    /* halo doigt */
+    ctx.fillStyle = 'rgba(255,224,138,.25)';
+    ctx.beginPath(); ctx.arc(G.fx, G.fy, 26, 0, Math.PI * 2); ctx.fill();
+  }
+
+  /* particules aspirées vers le nez */
+  G.particles = G.particles.filter(p => {
+    p.t += dt / p.dur;
+    if(p.t >= 1) return false;
+    const e = 1 - Math.pow(1 - p.t, 2);
+    const px = p.sx + (G.noseX - p.sx) * e, py = p.sy + (G.noseY - p.sy) * e;
+    ctx.fillStyle = `rgba(255,224,138,${1 - p.t * 0.6})`;
+    ctx.beginPath(); ctx.arc(px, py, 3.5 * (1 - p.t * 0.5), 0, Math.PI * 2); ctx.fill();
+    return true;
+  });
+
+  requestAnimationFrame(gameLoop);
+}
+function drawSnifferHead(W, H){
+  const x = G.noseX, y = H * 0.15;
+  ctx.save(); ctx.translate(x, y);
+  const c = CHARS[state.active];
+  /* tête simple canvas (cohérente avec le SVG) */
+  ctx.fillStyle = SKIN;
+  ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill();
+  /* cheveux stylisés par couleur */
+  const hairCol = { receding:'#8A6B4A', dark:'#2B1D12', bald:null, ponytail:'#4A3220', light:'#B8935F', dreads:'#241811', long:'#6B4A2E' }[c.hair];
+  if(hairCol){
+    ctx.fillStyle = hairCol;
+    ctx.beginPath(); ctx.arc(0, -10, 42, Math.PI * 1.05, Math.PI * 1.95); ctx.lineTo(30, -26); ctx.closePath(); ctx.fill();
+    if(c.hair === 'receding'){
+      ctx.fillStyle = SKIN;
+      ctx.beginPath(); ctx.ellipse(-18, -32, 10, 8, 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(18, -32, 10, 8, -0.4, 0, Math.PI * 2); ctx.fill();
+    }
+    if(c.hair === 'dreads'){
+      for(let i = -3; i <= 3; i++){
+        ctx.strokeStyle = hairCol; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(i * 11, -34);
+        ctx.quadraticCurveTo(i * 14, -6, i * 12, 30); ctx.stroke();
+      }
+    }
+    if(c.hair === 'ponytail'){
+      ctx.fillStyle = hairCol;
+      ctx.beginPath(); ctx.ellipse(38, -8, 9, 20, 0.4, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.beginPath(); ctx.ellipse(-14, -26, 10, 5, -0.4, 0, Math.PI * 2); ctx.fill();
+  }
+  /* lunettes */
+  ctx.fillStyle = '#10131c';
+  ctx.fillRect(-30, -10, 24, 16); ctx.fillRect(6, -10, 24, 16);
+  ctx.fillRect(-8, -6, 16, 5);
+  /* narine active (le nez = point d'aspiration) */
+  ctx.fillStyle = SKIN_D;
+  ctx.beginPath(); ctx.ellipse(0, 16, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3a2a1a';
+  ctx.beginPath(); ctx.ellipse(-3, 19, 2.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(3, 19, 2.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+  /* sourire */
+  ctx.strokeStyle = '#8A5A3A'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0, 24, 14, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+  ctx.restore();
+  G.noseY = y + 20;
+  /* liseré couleur perso */
+  ctx.fillStyle = c.color;
+  ctx.fillRect(x - 46, y + 46, 92, 5);
+}
+function drawPowderLine(L, active, now){
+  const glow = G.pal.glow;
+  if(L.failFx > 0){ L.failFx -= 0.016; }
+  const alpha = active ? 1 : 0.28;
+  const startD = L.progress * L.total;
+  ctx.save();
+  ctx.globalAlpha = alpha * (L.failFx > 0 ? 0.4 + Math.random() * 0.3 : 1);
+  /* halo */
+  ctx.strokeStyle = glow; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.globalAlpha *= 0.22;
+  strokeFrom(L, startD);
+  /* cœur de la ligne : pointillés "poudre" */
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = '#FFF3CE'; ctx.lineWidth = 7;
+  ctx.setLineDash([2, 9]); ctx.lineDashOffset = -(now * 0.02) % 11;
+  strokeFrom(L, startD);
+  ctx.setLineDash([]);
+  /* scintillement */
+  if(active){
+    for(let k = 0; k < 4; k++){
+      const d = startD + Math.random() * (L.total - startD);
+      const p = pointAt(L, d);
+      ctx.fillStyle = 'rgba(255,255,255,.9)';
+      ctx.fillRect(p[0] + (Math.random()-0.5)*8, p[1] + (Math.random()-0.5)*8, 2, 2);
+    }
+    /* marqueur de départ */
+    const sp = pointAt(L, startD);
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(sp[0], sp[1], 13 + Math.sin(now * 0.008) * 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#231a05'; ctx.font = '900 12px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(L.progress <= 0.001 ? 'GO' : '', sp[0], sp[1] + 4);
+    if(L.progress <= 0.001){
+      ctx.fillStyle = 'rgba(250,247,239,.9)'; ctx.font = '700 15px -apple-system, sans-serif';
+      ctx.fillText('pose le doigt ici et suis la ligne', sp[0], sp[1] - 24);
+    }
+  }
+  ctx.restore();
+}
+function strokeFrom(L, startD){
+  ctx.beginPath();
+  let started = false;
+  for(let i = 0; i < L.pts.length; i++){
+    if(L.cum[i] < startD - 2) continue;
+    if(!started){ const p = pointAt(L, startD); ctx.moveTo(p[0], p[1]); started = true; }
+    ctx.lineTo(L.pts[i][0], L.pts[i][1]);
+  }
+  if(started) ctx.stroke();
+}
+function pointAt(L, d){
+  let i = 0;
+  while(i < L.cum.length - 1 && L.cum[i + 1] < d) i++;
+  if(i >= L.pts.length - 1) return L.pts[L.pts.length - 1];
+  const seg = L.cum[i + 1] - L.cum[i] || 1;
+  const t = (d - L.cum[i]) / seg;
+  return [ L.pts[i][0] + (L.pts[i+1][0] - L.pts[i][0]) * t, L.pts[i][1] + (L.pts[i+1][1] - L.pts[i][1]) * t ];
+}
+
+/* entrées tactiles + souris */
+function evPos(e){
+  const t = e.touches ? e.touches[0] : e;
+  return [t.clientX, t.clientY];
+}
+cv.addEventListener('touchstart', e => { e.preventDefault(); const [x, y] = evPos(e); G && (G.touching = true, G.fx = x, G.fy = y); trackFinger(x, y); }, { passive:false });
+cv.addEventListener('touchmove',  e => { e.preventDefault(); const [x, y] = evPos(e); if(G && G.touching){ G.fx = x; G.fy = y; trackFinger(x, y); } }, { passive:false });
+cv.addEventListener('touchend',   e => { e.preventDefault(); if(G) G.touching = false; }, { passive:false });
+cv.addEventListener('mousedown', e => { const [x, y] = evPos(e); G && (G.touching = true, G.fx = x, G.fy = y); trackFinger(x, y); });
+cv.addEventListener('mousemove', e => { if(G && G.touching){ const [x, y] = evPos(e); G.fx = x; G.fy = y; trackFinger(x, y); } });
+addEventListener('mouseup', () => { if(G) G.touching = false; });
+
+$('#g-quit').addEventListener('click', () => {
+  if(!G) return;
+  if(G.final){ G = null; renderMap(); show('#s-map'); return; }
+  endGame(false);
+});
+$('#gr-map').addEventListener('click', () => { G = null; renderMap(); show('#s-map'); });
+$('#gr-again').addEventListener('click', () => { if(!G) return; const sp = G.spot; G = null; startGame(sp); });
+
+/* ─────────────── SNORKELLING (pénalité de chavirage) ─────────────── */
+const scv = $('#snorkel-canvas');
+const sctx = scv.getContext('2d');
+let SNK = null;
+function resizeSnorkel(){
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  scv.width = innerWidth * dpr; scv.height = innerHeight * dpr;
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function startSnorkel(returnSpot){
+  resizeSnorkel();
+  const W = innerWidth, H = innerHeight;
+  SNK = {
+    returnSpot, breath: 0, t: 0, lastT: performance.now(),
+    fx: W / 2, fy: H / 2, touching: false, over: false, gen: ++loopGen,
+    W, H,
+    bubbles: Array.from({length: 26}, (_, i) => ({
+      x: (i * 61) % W, y: H + (i * 37) % H, r: 2 + (i % 4), sp: 24 + (i % 5) * 10, ph: i })),
+    schools: Array.from({length: 5}, (_, i) => ({
+      y: H * (0.16 + 0.14 * i), dir: i % 2 ? 1 : -1, sp: 22 + (i % 3) * 10,
+      x: (i % 2 ? -80 : W + 80), n: 5 + (i % 4), hue: [ '#8FE3FF','#FFC98A','#C7A0FF','#8affc0','#ff9ec4' ][i % 5], off: i * 40 })),
+  };
+  $('#snk-breath').style.width = '0%';
+  show('#s-snorkel');
+  requestAnimationFrame(snorkelLoop);
+}
+function guidePos(W, H, t){
+  return [ W * (0.5 + 0.30 * Math.sin(t * 0.7)), H * (0.46 + 0.20 * Math.sin(t * 1.12 + 1)) ];
+}
+function snorkelLoop(now){
+  if(!SNK || SNK.gen !== loopGen) return;
+  const dt = Math.min(0.05, (now - SNK.lastT) / 1000); SNK.lastT = now;
+  SNK.t += dt;
+  const W = SNK.W, H = SNK.H;
+
+  /* eau profonde */
+  const bg = sctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1E6E8C'); bg.addColorStop(0.4, '#0E4A6B'); bg.addColorStop(1, '#04121F');
+  sctx.fillStyle = bg; sctx.fillRect(0, 0, W, H);
+
+  /* rayons de lumière depuis la surface */
+  sctx.save(); sctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 5; i++){
+    const bx = W * (0.1 + i * 0.2) + Math.sin(SNK.t * 0.3 + i) * 30;
+    const gr = sctx.createLinearGradient(bx, 0, bx + 60, H * 0.7);
+    gr.addColorStop(0, 'rgba(190,239,230,.16)'); gr.addColorStop(1, 'rgba(190,239,230,0)');
+    sctx.fillStyle = gr;
+    sctx.beginPath(); sctx.moveTo(bx - 30, 0); sctx.lineTo(bx + 30, 0);
+    sctx.lineTo(bx + 90, H * 0.72); sctx.lineTo(bx - 10, H * 0.72); sctx.fill();
+  }
+  sctx.restore();
+
+  /* surface ondulante */
+  sctx.strokeStyle = 'rgba(190,239,230,.35)'; sctx.lineWidth = 2;
+  sctx.beginPath();
+  for(let x = 0; x <= W; x += 12){ const yy = 6 + Math.sin(x * 0.03 + SNK.t * 2) * 4; x === 0 ? sctx.moveTo(x, yy) : sctx.lineTo(x, yy); }
+  sctx.stroke();
+
+  /* bancs de poissons en décor */
+  SNK.schools.forEach(sc => {
+    sc.x += sc.dir * sc.sp * dt;
+    if(sc.dir > 0 && sc.x > W + 120) sc.x = -120;
+    if(sc.dir < 0 && sc.x < -120) sc.x = W + 120;
+    for(let k = 0; k < sc.n; k++){
+      const fx = sc.x + sc.dir * k * -18, fy = sc.y + Math.sin(SNK.t * 2 + k + sc.off) * 6;
+      drawFish(sctx, fx, fy, 9, sc.dir, sc.hue, 0.5);
+    }
+  });
+
+  /* bulles qui montent */
+  sctx.fillStyle = 'rgba(220,245,255,.5)';
+  SNK.bubbles.forEach(b => {
+    b.y -= b.sp * dt; if(b.y < -10){ b.y = H + 10; }
+    const wobble = Math.sin(SNK.t * 2 + b.ph) * 4;
+    sctx.beginPath(); sctx.arc(b.x + wobble, b.y, b.r, 0, Math.PI * 2); sctx.fill();
+  });
+
+  /* fond marin */
+  sctx.fillStyle = '#07202E';
+  sctx.beginPath(); sctx.moveTo(0, H);
+  for(let x = 0; x <= W; x += 40) sctx.lineTo(x, H - 26 - Math.sin(x * 0.02) * 12);
+  sctx.lineTo(W, H); sctx.fill();
+
+  /* poisson-guide doré */
+  const [gx, gy] = guidePos(W, H, SNK.t);
+  const gdir = Math.cos(SNK.t * 0.7) >= 0 ? 1 : -1;
+  const near = Math.hypot(SNK.fx - gx, SNK.fy - gy) < 78 && SNK.touching;
+  /* jauge de souffle */
+  if(!SNK.over){
+    if(near){ SNK.breath = Math.min(100, SNK.breath + 26 * dt); }
+    else { SNK.breath = Math.max(0, SNK.breath - 10 * dt); }
+    $('#snk-breath').style.width = SNK.breath + '%';
+    if(drainVitality(VIT_SNORKEL_DRIP * dt)) return;   /* Adri peut lâcher même sous l'eau */
+    if(SNK.breath >= 100){ surfaceUp(); return; }
+  }
+  /* halo si bien suivi */
+  if(near){
+    const hg = sctx.createRadialGradient(gx, gy, 4, gx, gy, 60);
+    hg.addColorStop(0, 'rgba(245,200,76,.5)'); hg.addColorStop(1, 'rgba(245,200,76,0)');
+    sctx.fillStyle = hg; sctx.beginPath(); sctx.arc(gx, gy, 60, 0, Math.PI * 2); sctx.fill();
+    if(Math.random() < 0.4){
+      sctx.fillStyle = 'rgba(255,246,214,.9)';
+      sctx.fillRect(gx + (Math.random()-0.5)*70, gy + (Math.random()-0.5)*70, 3, 3);
+    }
+  } else {
+    /* anneau clignotant pour attirer le doigt */
+    sctx.strokeStyle = `rgba(245,200,76,${0.4 + 0.4 * Math.abs(Math.sin(SNK.t * 3))})`;
+    sctx.lineWidth = 3;
+    sctx.beginPath(); sctx.arc(gx, gy, 30 + Math.sin(SNK.t * 3) * 4, 0, Math.PI * 2); sctx.stroke();
+  }
+  drawFish(sctx, gx, gy, 22, gdir, '#F5C84C', 1, true);
+
+  /* doigt */
+  if(SNK.touching){
+    sctx.strokeStyle = 'rgba(190,239,230,.6)'; sctx.lineWidth = 2;
+    sctx.beginPath(); sctx.arc(SNK.fx, SNK.fy, 24, 0, Math.PI * 2); sctx.stroke();
+  }
+
+  requestAnimationFrame(snorkelLoop);
+}
+function drawFish(g, x, y, s, dir, col, alpha, glow){
+  g.save(); g.translate(x, y); g.scale(dir, 1); g.globalAlpha = alpha;
+  if(glow){ g.shadowColor = col; g.shadowBlur = 14; }
+  g.fillStyle = col;
+  g.beginPath(); g.ellipse(0, 0, s, s * 0.6, 0, 0, Math.PI * 2); g.fill();          /* corps */
+  g.beginPath(); g.moveTo(-s * 0.9, 0); g.lineTo(-s * 1.5, -s * 0.5); g.lineTo(-s * 1.5, s * 0.5); g.closePath(); g.fill(); /* queue */
+  g.shadowBlur = 0;
+  g.fillStyle = '#0A1428';
+  g.beginPath(); g.arc(s * 0.45, -s * 0.12, s * 0.13, 0, Math.PI * 2); g.fill();     /* œil */
+  g.restore();
+}
+function surfaceUp(){
+  if(SNK.over) return; SNK.over = true;
+  loopGen++;
+  Snd.ding(3); Snd.ding(6); vibrate([30, 40, 60]);
+  SNK = null;
+  toast('🌅 Tu remontes, la tête plus claire. Retour sur l’île — cette fois, des lignes propres.', 3200);
+  renderMap(); show('#s-map');
+}
+/* entrées snorkelling */
+function snkPos(e){ const t = e.touches ? e.touches[0] : e; return [t.clientX, t.clientY]; }
+scv.addEventListener('touchstart', e => { e.preventDefault(); const [x, y] = snkPos(e); if(SNK){ SNK.touching = true; SNK.fx = x; SNK.fy = y; } }, { passive:false });
+scv.addEventListener('touchmove',  e => { e.preventDefault(); const [x, y] = snkPos(e); if(SNK && SNK.touching){ SNK.fx = x; SNK.fy = y; } }, { passive:false });
+scv.addEventListener('touchend',   e => { e.preventDefault(); if(SNK) SNK.touching = false; }, { passive:false });
+scv.addEventListener('mousedown', e => { const [x, y] = snkPos(e); if(SNK){ SNK.touching = true; SNK.fx = x; SNK.fy = y; } });
+scv.addEventListener('mousemove', e => { if(SNK && SNK.touching){ const [x, y] = snkPos(e); SNK.fx = x; SNK.fy = y; } });
+addEventListener('mouseup', () => { if(SNK) SNK.touching = false; });
+
+/* ─────────────── FINALE — HÔPITAL ─────────────── */
+function startFinal(){
+  resizeCanvas();
+  const W = innerWidth, H = innerHeight;
+  /* 7 lignes courtes, une par pote, puis le cœur d'Adri */
+  G = {
+    spot: SPOTS.find(s => s.id === 'hospital'),
+    pal: { top:'#0B1B2E', bot:'#1E4D5C', glow:'#7FE8D8' },
+    lines: CHAR_IDS.map((id, i) => {
+      const L = genLine(i % 2 ? 'wave' : 'straight', i, W, H);
+      L.owner = id;
+      return L;
+    }),
+    li: 0, doses: 0, combo: 0, perfect: true,
+    timer: 45, lastT: performance.now(),
+    touching: false, fx: 0, fy: 0,
+    particles: [], sparkles: [],
+    over: false, final: true, heartPhase: false, heartHP: 20, heartPulse: 0,
+    noseX: W / 2, noseY: H * 0.24,
+    W, H, gen: ++loopGen,
+  };
+  $('#g-cool').style.display = 'none';
+  $('#g-doses').textContent = 'ADRI';
+  $('#g-timer').textContent = '45';
+  $('#g-timer').classList.remove('low');
+  $('#game-result').classList.remove('on');
+  show('#s-game');
+  toast('⚡ Transfert d’énergie ! Chaque pote envoie sa charge — suis les 7 lignes !', 3200);
+  requestAnimationFrame(finalLoop);
+}
+function finalLoop(now){
+  if(!G || !G.final || G.gen !== loopGen) return;
+  const dt = Math.min(0.05, (now - G.lastT) / 1000); G.lastT = now;
+  const W = innerWidth, H = innerHeight;
+
+  if(!G.over){
+    G.timer -= dt;
+    const t = Math.max(0, Math.ceil(G.timer));
+    $('#g-timer').textContent = t;
+    if(G.timer <= 10) $('#g-timer').classList.add('low');
+    if(G.timer <= 0){
+      /* pas de vrai game-over à la fin : on relance gentiment */
+      G.timer = 45;
+      toast('Adri tient bon ! On reprend le transfert — plus vite !');
+    }
+  }
+
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, G.pal.top); bg.addColorStop(1, G.pal.bot);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  /* couloir hôpital stylisé */
+  ctx.fillStyle = 'rgba(255,255,255,.06)';
+  for(let i = 0; i < 5; i++) ctx.fillRect(0, H * 0.06 + i * 26, W, 3);
+
+  /* Adri dans son lit, en haut */
+  drawAdri(W, H, now);
+
+  if(!G.heartPhase){
+    ctx.fillStyle = 'rgba(250,247,239,.75)';
+    ctx.font = '700 14px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    const cur = G.lines[G.li];
+    const who = cur ? CHARS[cur.owner].name : '';
+    ctx.fillText(`TRANSFERT ${Math.min(G.li + 1, 7)}/7 — ÉNERGIE DE ${who.toUpperCase()}`, W / 2, H * 0.36);
+    G.lines.forEach((L, i) => { if(!L.done) drawPowderLine(L, i === G.li, now); });
+    /* couleur du pote sur la ligne active */
+    const L = G.lines[G.li];
+    if(L){
+      const p = pointAt(L, Math.max(0.02, L.progress) * L.total);
+      ctx.fillStyle = CHARS[L.owner].color;
+      ctx.beginPath(); ctx.arc(p[0], p[1] - 26, 8, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    /* phase cœur : tap frénétique */
+    G.heartPulse += dt * 3;
+    const s = 1 + Math.sin(G.heartPulse) * 0.08 + (20 - G.heartHP) * 0.012;
+    const hx = W / 2, hy = H * 0.62;
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(s, s);
+    ctx.fillStyle = '#FF4D5E';
+    ctx.beginPath();
+    ctx.moveTo(0, 26);
+    ctx.bezierCurveTo(-46, -8, -30, -44, 0, -22);
+    ctx.bezierCurveTo(30, -44, 46, -8, 0, 26);
+    ctx.fill();
+    ctx.restore();
+    const gl = ctx.createRadialGradient(hx, hy, 10, hx, hy, 130);
+    gl.addColorStop(0, 'rgba(255,77,94,.28)'); gl.addColorStop(1, 'rgba(255,77,94,0)');
+    ctx.fillStyle = gl; ctx.fillRect(hx - 140, hy - 140, 280, 280);
+    ctx.fillStyle = '#FAF7EF';
+    ctx.font = '900 17px -apple-system, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('TAPE SUR LE CŒUR D’ADRI !', hx, hy - 110);
+    ctx.font = '700 14px -apple-system, sans-serif';
+    ctx.fillStyle = 'rgba(250,247,239,.9)';
+    ctx.fillText(`${G.heartHP} battement${G.heartHP > 1 ? 's' : ''} restant${G.heartHP > 1 ? 's' : ''}`, hx, hy + 92);
+  }
+
+  if(G.touching && !G.heartPhase && !G.over){
+    ctx.strokeStyle = 'rgba(127,232,216,.9)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(G.noseX, G.noseY);
+    ctx.quadraticCurveTo((G.noseX + G.fx) / 2 + 14, (G.noseY + G.fy) / 2, G.fx, G.fy); ctx.stroke();
+  }
+  G.particles = G.particles.filter(p => {
+    p.t += dt / p.dur;
+    if(p.t >= 1) return false;
+    const e = 1 - Math.pow(1 - p.t, 2);
+    const px = p.sx + (G.noseX - p.sx) * e, py = p.sy + (G.noseY - p.sy) * e;
+    ctx.fillStyle = `rgba(127,232,216,${1 - p.t * 0.6})`;
+    ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+    return true;
+  });
+
+  requestAnimationFrame(finalLoop);
+}
+function drawAdri(W, H, now){
+  const x = W / 2, y = H * 0.16;
+  ctx.save(); ctx.translate(x, y);
+  /* lit */
+  ctx.fillStyle = '#E8EDF2';
+  ctx.fillRect(-90, 24, 180, 26);
+  ctx.fillStyle = '#B9C4CF';
+  ctx.fillRect(-90, 50, 180, 8);
+  /* couverture */
+  ctx.fillStyle = '#7FB8D8';
+  ctx.fillRect(-60, 26, 150 - 60, 20);
+  /* tête d'Adri */
+  ctx.fillStyle = SKIN;
+  ctx.beginPath(); ctx.arc(-62, 14, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3A2A1A';
+  ctx.beginPath(); ctx.arc(-62, 6, 22, Math.PI * 1.1, Math.PI * 1.9); ctx.fill();
+  /* yeux fatigués qui s'ouvrent avec l'énergie */
+  const wake = G.final ? (G.heartPhase ? (20 - G.heartHP) / 20 : G.li / 7) : 0;
+  ctx.strokeStyle = '#5A4632'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  const eyeOpen = 1 + wake * 4;
+  ctx.beginPath(); ctx.moveTo(-70, 14); ctx.quadraticCurveTo(-67, 14 - eyeOpen, -64, 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-58, 14); ctx.quadraticCurveTo(-55, 14 - eyeOpen, -52, 14); ctx.stroke();
+  /* sourire grandissant */
+  ctx.beginPath(); ctx.arc(-61, 22, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  /* perfusion */
+  ctx.strokeStyle = 'rgba(250,247,239,.6)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(70, -26); ctx.lineTo(70, 4); ctx.quadraticCurveTo(70, 26, 40, 30); ctx.stroke();
+  ctx.fillStyle = 'rgba(245,200,76,.9)';
+  ctx.fillRect(64, -44, 12, 22);
+  /* moniteur cardiaque */
+  ctx.fillStyle = '#0B1622'; ctx.fillRect(-136, -40, 52, 34);
+  ctx.strokeStyle = '#57F2A8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  const ph = (now * 0.004) % 5;
+  for(let i = 0; i < 48; i++){
+    const t = i / 48 * 5, yy = (t + ph) % 5 > 4.5 ? -12 : Math.sin((t + ph) * 7) * 2;
+    if(i === 0) ctx.moveTo(-132 + i, -22 + yy); else ctx.lineTo(-132 + i, -22 + yy);
+  }
+  ctx.stroke();
+  ctx.restore();
+  G.noseY = y + 44; G.noseX = x - 62; /* les particules convergent vers Adri */
+}
+/* le cœur se tape via les mêmes handlers : détection dans trackFinger… non — tap dédié */
+cv.addEventListener('touchstart', e => {
+  if(!G || !G.final || !G.heartPhase || G.over) return;
+  const [x, y] = evPos(e);
+  const hx = innerWidth / 2, hy = innerHeight * 0.62;
+  if(Math.hypot(x - hx, y - hy) < 120) heartTap();
+}, { passive:false });
+cv.addEventListener('mousedown', e => {
+  if(!G || !G.final || !G.heartPhase || G.over) return;
+  const [x, y] = evPos(e);
+  const hx = innerWidth / 2, hy = innerHeight * 0.62;
+  if(Math.hypot(x - hx, y - hy) < 120) heartTap();
+});
+function heartTap(){
+  G.heartHP--;
+  Snd.ding(20 - G.heartHP); vibrate(30);
+  for(let k = 0; k < 5; k++){
+    G.particles.push({ sx: innerWidth / 2 + (Math.random()-0.5)*80, sy: innerHeight * 0.62 + (Math.random()-0.5)*80,
+      x:0, y:0, t:0, dur: 0.5 });
+  }
+  if(G.heartHP <= 0) winGame();
+}
+/* adaptation du complete pour la finale */
+const origComplete = completeLine;
+completeLine = function(L){
+  if(G && G.final){
+    L.done = true; L.progress = 1; G.li++;
+    Snd.sniff(); Snd.ding(G.li); vibrate([25, 25, 45]);
+    $('#g-doses').textContent = `${G.li}/7`;
+    if(G.li >= 7){
+      G.heartPhase = true; G.timer = 45;
+      toast('💛 Les 7 énergies sont en lui — RÉVEILLE SON CŒUR !', 3000);
+      vibrate([50, 50, 50, 50, 120]);
+    }
+    return;
+  }
+  origComplete(L);
+};
+
+function winGame(){
+  G.over = true;
+  state.won = true; save();
+  Snd.fanfare(); vibrate([80, 60, 80, 60, 200]);
+  flash();
+  setTimeout(() => {
+    G = null;
+    const vt = $('#v-team'); vt.innerHTML = '';
+    [...CHAR_IDS, 'adri'].forEach(id => {
+      if(id === 'adri'){
+        vt.innerHTML += `<div class="avatar-chip" style="box-shadow:inset 0 0 0 2.5px #FF4D5E">${avatarSVG('mathieu').replaceAll('#FF6B4A', '#57F2A8')}</div>`;
+      } else vt.innerHTML += chipHTML(id);
+    });
+    show('#s-victory');
+    confettiBurst();
+  }, 900);
+}
+function confettiBurst(){
+  /* confettis DOM légers */
+  const colors = ['#F5C84C', '#FF6B4A', '#FF3E8F', '#2EC4B6', '#FFE08A'];
+  for(let i = 0; i < 60; i++){
+    const d = document.createElement('div');
+    const sz = 6 + Math.random() * 8;
+    d.style.cssText = `position:absolute; width:${sz}px; height:${sz * 0.6}px; z-index:70;
+      background:${colors[i % colors.length]}; left:${Math.random() * 100}vw; top:-20px;
+      transform:rotate(${Math.random() * 360}deg); pointer-events:none; border-radius:2px;
+      transition:transform ${2 + Math.random() * 2}s linear, top ${2 + Math.random() * 2}s ease-in, opacity 3s;`;
+    document.body.appendChild(d);
+    requestAnimationFrame(() => {
+      d.style.top = '110vh';
+      d.style.transform = `rotate(${360 + Math.random() * 720}deg) translateX(${(Math.random()-0.5) * 120}px)`;
+      d.style.opacity = '0';
+    });
+    setTimeout(() => d.remove(), 4200);
+  }
+}
+$('#btn-replay').addEventListener('click', () => {
+  defeated = false; state = freshState(); save();
+  renderMap(); show('#s-title');
+  $('#btn-continue').style.display = 'none';
+});
+$('#btn-retry').addEventListener('click', () => {
+  defeated = false; G = null; SNK = null;
+  state = freshState(); save();
+  renderMap(); show('#s-map');
+  toast('🔁 Nouvelle tentative. Adri compte sur vous — du sang-froid, cette fois.', 3000);
+});
+
+/* ─────────────── DIVERS ─────────────── */
+$('#btn-mute').addEventListener('click', e => {
+  e.stopPropagation();
+  $('#btn-mute').textContent = Snd.toggle() ? '🔇' : '🔊';
+});
+/* bloque le pinch zoom */
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+/* iOS : relance l'AudioContext au premier geste après appel/backgrounding */
+document.addEventListener('touchstart', () => Snd.unlock(), { passive:true, capture:true });
+
+/* ─────────────── BOOT ─────────────── */
+initTitle();
+resizeCanvas();
+const existing = load();
+if(existing){ state = existing; } else { state = freshState(); }
+</script>
+
+</body>
+</html>
